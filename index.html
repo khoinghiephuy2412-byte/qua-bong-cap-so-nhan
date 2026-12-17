@@ -1,0 +1,3790 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#070d19" />
+  <title>Mô Phỏng Quả Bóng Cấp Số Nhân &amp; Trò Chơi Bóng Nảy Lên</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='100%25' stop-color='%2334d399'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%23070d19'/%3E%3Ccircle cx='22' cy='20' r='8' fill='url(%23g)'/%3E%3Cpath d='M12 48h40' stroke='%2394a3b8' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M16 48c4-18 8-18 12 0 4-11 8-11 12 0 3-6 6-6 9 0' fill='none' stroke='%2338bdf8' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" onload="window.__onKatexLoad && window.__onKatexLoad()"></script>
+  <style>
+    :root {
+      --bg-canvas: #070d19;
+      --surface-panel: #0d1628;
+      --surface-recessed: #080f1e;
+      --surface-well: #050a14;
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent-sim: #38bdf8;
+      --accent-bungee: #34d399;
+      --accent-game: #fbbf24;
+      --range-accent: #38bdf8;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+      overflow-x: clip;
+      max-width: 100%;
+    }
+
+    body {
+      font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-canvas);
+      background-image: radial-gradient(1100px 440px at 22% -8%, rgba(56, 189, 248, 0.10), transparent 68%);
+      background-repeat: no-repeat;
+      color: var(--text-primary);
+      overflow-x: clip;
+      max-width: 100%;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1340px;
+      margin-left: auto;
+      margin-right: auto;
+      padding-left: max(0.75rem, env(safe-area-inset-left));
+      padding-right: max(0.75rem, env(safe-area-inset-right));
+    }
+
+    @media (min-width: 640px) {
+      .app-shell {
+        padding-left: max(1.5rem, env(safe-area-inset-left));
+        padding-right: max(1.5rem, env(safe-area-inset-right));
+      }
+    }
+
+    .font-mono-num {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-value {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(1.15rem, 1.45vw, 1.55rem);
+      line-height: 1.25;
+      font-weight: 800;
+    }
+
+    /* Header responsive grid: 2-row on mobile/tablet, single-row on >=1024px */
+    .header-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        "brand sound"
+        "nav nav";
+      align-items: center;
+      gap: 0.625rem 0.75rem;
+    }
+
+    .header-brand { grid-area: brand; min-width: 0; }
+    .header-nav { grid-area: nav; min-width: 0; }
+    .header-sound { grid-area: sound; }
+
+    @media (min-width: 1024px) {
+      .header-grid {
+        grid-template-columns: minmax(0, 1fr) auto auto;
+        grid-template-areas: "brand nav sound";
+        gap: 1rem;
+      }
+    }
+
+    /* Stepped Matte Surfaces */
+    .panel-surface {
+      background: var(--surface-panel);
+      border: 1px solid var(--border-subtle);
+      box-shadow:
+        inset 0 1px 0 rgba(226, 232, 240, 0.06),
+        0 10px 28px -18px rgba(2, 6, 23, 0.85);
+    }
+
+    .recessed-tile {
+      background: var(--surface-recessed);
+      border: 1px solid var(--border-subtle);
+      box-shadow: inset 0 1px 0 rgba(226, 232, 240, 0.03);
+    }
+
+    .stage-frame {
+      background: var(--surface-well);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      box-shadow:
+        0 16px 38px -20px rgba(2, 6, 23, 0.95),
+        inset 0 1px 0 rgba(226, 232, 240, 0.05);
+    }
+
+    .deep-well {
+      background: var(--surface-well);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .preset-strip {
+      background: var(--surface-recessed);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
+    /* Tab Rail & Single-Row 3-Tab Navigation */
+    .tab-rail {
+      background: var(--surface-well);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      box-shadow: inset 0 1px 2px rgba(2, 6, 23, 0.75);
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      min-width: 0;
+      min-height: 38px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      border: 1px solid transparent;
+      transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+      cursor: pointer;
+    }
+
+    .tab-btn:not(.active) {
+      color: var(--text-secondary);
+    }
+
+    .tab-btn:not(.active):hover {
+      color: var(--text-primary);
+      background-color: rgba(148, 163, 184, 0.11);
+    }
+
+    #tabSimBtn.active {
+      background: linear-gradient(135deg, #38bdf8, #22d3ee) !important;
+      color: #04101d !important;
+      font-weight: 700;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.42),
+        0 4px 14px -4px rgba(56, 189, 248, 0.48);
+    }
+
+    #tabBungeeBtn.active {
+      background: linear-gradient(135deg, #34d399, #2dd4bf) !important;
+      color: #04101d !important;
+      font-weight: 700;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.42),
+        0 4px 14px -4px rgba(52, 211, 153, 0.45);
+    }
+
+    #tabGameBtn.active {
+      background: linear-gradient(135deg, #fbbf24, #f59e0b) !important;
+      color: #04101d !important;
+      font-weight: 700;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.42),
+        0 4px 14px -4px rgba(251, 191, 36, 0.45);
+    }
+
+    /* Subtle view switch opacity reveal */
+    @keyframes viewFadeIn {
+      from { opacity: 0.72; }
+      to { opacity: 1; }
+    }
+
+    main > section:not(.hidden) {
+      animation: viewFadeIn 160ms ease-out;
+    }
+
+    /* Fixed-height Chart.js wrapper */
+    .chart-box {
+      position: relative;
+      width: 100%;
+      height: 250px;
+      min-height: 250px;
+      max-height: 250px;
+      overflow: hidden;
+    }
+
+    .table-scroll-sim {
+      max-height: 250px;
+    }
+
+    .table-scroll-bungee {
+      max-height: 420px;
+    }
+
+    @media (min-width: 640px) {
+      .chart-box {
+        height: 290px;
+        min-height: 290px;
+        max-height: 290px;
+      }
+      .table-scroll-sim {
+        max-height: 290px;
+      }
+      .tab-btn {
+        min-height: 40px;
+      }
+    }
+
+    /* Canvas Wrappers */
+    #simCanvasWrap,
+    #bungeeCanvasWrap {
+      height: 300px;
+    }
+
+    #gameCanvasWrap {
+      height: 470px;
+    }
+
+    @media (min-width: 640px) {
+      #simCanvasWrap,
+      #bungeeCanvasWrap {
+        height: 400px;
+      }
+      #gameCanvasWrap {
+        height: 550px;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      #simCanvasWrap,
+      #bungeeCanvasWrap {
+        height: 440px;
+      }
+    }
+
+    /* Classroom TV / Large Display Scaling */
+    @media (min-width: 1680px) {
+      html {
+        font-size: 16.5px;
+      }
+      .app-shell {
+        max-width: 1680px;
+      }
+      #simCanvasWrap,
+      #bungeeCanvasWrap {
+        height: 490px;
+      }
+      #gameCanvasWrap {
+        max-width: 540px;
+        height: 610px;
+      }
+      .chart-box {
+        height: 340px;
+        min-height: 340px;
+        max-height: 340px;
+      }
+      .table-scroll-sim {
+        max-height: 340px;
+      }
+      .table-scroll-bungee {
+        max-height: 520px;
+      }
+    }
+
+    @media (min-width: 2200px) {
+      html {
+        font-size: 19px;
+      }
+      .app-shell {
+        max-width: 1960px;
+      }
+      #simCanvasWrap,
+      #bungeeCanvasWrap {
+        height: 560px;
+      }
+      .chart-box {
+        height: 380px;
+        min-height: 380px;
+        max-height: 380px;
+      }
+      .table-scroll-sim {
+        max-height: 380px;
+      }
+    }
+
+    /* Range Sliders */
+    #bungeeView {
+      --range-accent: #34d399;
+    }
+
+    #bungeeInputN {
+      --range-accent: #fbbf24;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 28px;
+      background: transparent;
+      cursor: pointer;
+      accent-color: var(--range-accent);
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: rgba(148, 163, 184, 0.22);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      margin-top: -7px;
+      border-radius: 9999px;
+      background: var(--range-accent);
+      border: 2.5px solid #050a14;
+      box-shadow: 0 0 0 2px rgba(248, 250, 252, 0.22), 0 4px 10px rgba(2, 6, 23, 0.7);
+      transition: box-shadow 0.15s ease;
+    }
+
+    input[type="range"]:hover::-webkit-slider-thumb {
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.28), 0 4px 12px rgba(2, 6, 23, 0.8);
+    }
+
+    input[type="range"]::-moz-range-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: rgba(148, 163, 184, 0.22);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: var(--range-accent);
+      border: 2.5px solid #050a14;
+      box-shadow: 0 0 0 2px rgba(248, 250, 252, 0.22);
+    }
+
+    @media (pointer: coarse) {
+      input[type="range"]::-webkit-slider-thumb {
+        width: 22px;
+        height: 22px;
+        margin-top: -9px;
+      }
+      input[type="range"]::-moz-range-thumb {
+        width: 22px;
+        height: 22px;
+      }
+      button,
+      select,
+      .tab-btn,
+      .preset-btn,
+      .bungee-preset-btn {
+        min-height: 44px;
+      }
+    }
+
+    /* Selects */
+    .lab-select {
+      appearance: none;
+      -webkit-appearance: none;
+      min-height: 40px;
+      background-color: var(--surface-well);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.65rem center;
+      background-size: 1rem;
+      padding-right: 2.25rem;
+    }
+
+    /* Preset Chips (stable hover, no vertical layout shift) */
+    .preset-btn,
+    .bungee-preset-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      min-height: 36px;
+      background: var(--surface-panel);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+      cursor: pointer;
+    }
+
+    .preset-btn:hover {
+      background: rgba(56, 189, 248, 0.13);
+      border-color: rgba(56, 189, 248, 0.56);
+      box-shadow: 0 2px 12px -4px rgba(56, 189, 248, 0.35);
+    }
+
+    .bungee-preset-btn:hover {
+      background: rgba(52, 211, 153, 0.13);
+      border-color: rgba(52, 211, 153, 0.56);
+      box-shadow: 0 2px 12px -4px rgba(52, 211, 153, 0.35);
+    }
+
+    /* Difficulty Buttons (resilient against JS className replacement) */
+    #gameView button.diff-btn {
+      min-height: 40px;
+      border-radius: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    #gameView button.diff-btn.bg-sky-600 {
+      background: linear-gradient(135deg, #fbbf24, #f59e0b) !important;
+      border-color: rgba(253, 224, 71, 0.72) !important;
+      color: #04101d !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.4),
+        0 4px 14px -4px rgba(251, 191, 36, 0.42);
+    }
+
+    #gameView button.diff-btn.bg-slate-800 {
+      background: var(--surface-recessed) !important;
+      border-color: var(--border-subtle) !important;
+      color: var(--text-secondary) !important;
+    }
+
+    #gameView button.diff-btn.bg-slate-800:hover {
+      border-color: rgba(251, 191, 36, 0.52) !important;
+      color: var(--text-primary) !important;
+    }
+
+    /* Canvas & Scrollbars */
+    canvas {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(5, 10, 20, 0.75);
+    }
+
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.38);
+      border-radius: 9999px;
+    }
+
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.58);
+    }
+
+    /* Data Tables */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .data-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #101b32;
+      border-bottom: 1px solid var(--border-strong);
+      color: #e2e8f0;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      padding: 0.62rem 0.75rem;
+      text-align: left;
+    }
+
+    .data-table thead th:not(:first-child),
+    .data-table tbody td:not(:first-child) {
+      text-align: right;
+    }
+
+    .data-table tbody td {
+      padding: 0.52rem 0.75rem;
+      white-space: nowrap;
+    }
+
+    .data-table tbody tr:nth-child(even) {
+      background: rgba(15, 26, 48, 0.36);
+    }
+
+    /* KaTeX & Native Math Fallback */
+    span.katex-inline {
+      display: inline-block;
+      vertical-align: baseline;
+    }
+
+    div.katex-inline,
+    #formulaBreakdown {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding-top: 3px;
+      padding-bottom: 3px;
+    }
+
+    .katex {
+      color: #f8fafc;
+      font-size: 1.05em;
+    }
+
+    .katex-display {
+      margin: 0.55rem 0;
+      padding: 0.72rem 0.95rem;
+      background: var(--surface-well);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-left: 3px solid var(--accent-sim);
+      border-radius: 0.75rem;
+      max-width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+
+    #bungeeView .katex-display,
+    #bungeeView .tex-display {
+      border-left-color: var(--accent-bungee);
+    }
+
+    .katex .fbox {
+      border: 1.5px solid #fbbf24 !important;
+      background: rgba(251, 191, 36, 0.12);
+      border-radius: 0.35rem;
+      padding: 0.06em 0.3em;
+    }
+
+    #formulaBreakdown .katex-display,
+    #formulaBreakdown .tex-display {
+      margin: 0.25rem 0 0;
+      padding: 0.5rem 0.65rem;
+      font-size: 0.92em;
+      border-left-color: #fbbf24;
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.75rem;
+      height: 1.75rem;
+      border-radius: 9999px;
+      font-weight: 800;
+      font-size: 0.78rem;
+      flex-shrink: 0;
+    }
+
+    /* Elevated styling for JS-rendered guide cards */
+    #simDetailedGuide > div,
+    #simDetailedGuide .grid > div,
+    #bungeeDetailedGuide > div {
+      min-width: 0;
+      transition: border-color 0.18s ease;
+    }
+
+    #simDetailedGuide .grid > div,
+    #bungeeDetailedGuide > div {
+      background: var(--surface-recessed);
+      border-color: rgba(148, 163, 184, 0.2);
+      box-shadow: inset 0 1px 0 rgba(226, 232, 240, 0.04);
+    }
+
+    #simDetailedGuide .grid > div:nth-child(1) {
+      border-top: 2px solid rgba(56, 189, 248, 0.65);
+    }
+    #simDetailedGuide .grid > div:nth-child(2) {
+      border-top: 2px solid rgba(251, 191, 36, 0.65);
+    }
+    #simDetailedGuide .grid > div:nth-child(3) {
+      border-top: 2px solid rgba(52, 211, 153, 0.65);
+    }
+    #simDetailedGuide .grid > div:nth-child(4) {
+      border-top: 2px solid rgba(167, 139, 250, 0.65);
+    }
+
+    #bungeeDetailedGuide > div:nth-child(2) {
+      border-top: 2px solid rgba(52, 211, 153, 0.65);
+    }
+    #bungeeDetailedGuide > div:nth-child(3) {
+      border-top: 2px solid rgba(56, 189, 248, 0.65);
+    }
+    #bungeeDetailedGuide > div:nth-child(4) {
+      border-top: 2px solid rgba(251, 191, 36, 0.65);
+    }
+    #bungeeDetailedGuide > div:nth-child(5) {
+      border-top: 2px solid rgba(167, 139, 250, 0.65);
+    }
+
+    #simDetailedGuide .grid > div:hover,
+    #bungeeDetailedGuide > div:hover {
+      border-color: rgba(148, 163, 184, 0.36);
+    }
+
+    #simDetailedGuide .grid-cols-2 > div,
+    #bungeeDetailedGuide .grid-cols-2 > div {
+      min-width: 0;
+    }
+
+    /* Native Math Typography Fallback (used only if KaTeX CDN is unavailable) */
+    .tex-math {
+      font-family: 'Cambria Math', 'STIX Two Math', 'Latin Modern Math', 'Times New Roman', Georgia, serif;
+      color: #f8fafc;
+      font-size: 1.08em;
+      letter-spacing: 0.01em;
+    }
+
+    .tex-display {
+      display: block;
+      text-align: center;
+      margin: 0.55rem 0;
+      padding: 0.72rem 0.95rem;
+      background: var(--surface-well);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-left: 3px solid var(--accent-sim);
+      border-radius: 0.75rem;
+      max-width: 100%;
+      overflow-x: auto;
+      line-height: 1.85;
+    }
+
+    .tex-frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 0.2em;
+      line-height: 1.15;
+    }
+
+    .tex-frac > .tex-num {
+      padding: 0 0.28em 0.12em;
+      border-bottom: 1.25px solid #cbd5e1;
+      text-align: center;
+    }
+
+    .tex-frac > .tex-den {
+      padding: 0.14em 0.28em 0;
+      text-align: center;
+    }
+
+    .tex-sqrt {
+      display: inline-flex;
+      align-items: stretch;
+      vertical-align: middle;
+      margin: 0 0.12em;
+    }
+
+    .tex-sqrt-rad {
+      font-size: 1.28em;
+      line-height: 1;
+      padding-right: 1px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .tex-sqrt-body {
+      border-top: 1.25px solid #e2e8f0;
+      padding: 0.08em 0.22em 0 0.15em;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .tex-sum {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 0.18em;
+      line-height: 1;
+    }
+
+    .tex-sum-top, .tex-sum-bot {
+      font-size: 0.68em;
+      color: #cbd5e1;
+    }
+
+    .tex-sum-sym {
+      font-size: 1.45em;
+      line-height: 1.05;
+    }
+
+    .tex-boxed {
+      display: inline-block;
+      border: 1.5px solid #fbbf24;
+      background: rgba(251, 191, 36, 0.12);
+      color: #fde68a;
+      padding: 0.12em 0.48em;
+      border-radius: 0.4rem;
+      font-weight: 700;
+    }
+
+    .tex-aligned {
+      display: inline-table;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    .tex-aligned td {
+      padding: 0.12rem 0.22rem;
+      vertical-align: middle;
+    }
+
+    .tex-aligned td:first-child {
+      text-align: right;
+    }
+
+    .tex-text {
+      font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-style: normal;
+      font-size: 0.92em;
+    }
+
+    .keycap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 1.55rem;
+      padding: 0.1rem 0.42rem;
+      border-radius: 0.4rem;
+      background: var(--surface-panel);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      box-shadow: 0 2px 0 rgba(2, 6, 23, 0.85);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    button:focus-visible,
+    select:focus-visible,
+    input:focus-visible {
+      outline: 2px solid #38bdf8;
+      outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-sky-500/30 selection:text-sky-100">
+
+  <!-- Header & Navigation -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/90 bg-[#070d19]/92 backdrop-blur-md">
+    <div class="app-shell py-2.5 sm:py-3 header-grid">
+      <div class="header-brand flex items-center gap-2.5 sm:gap-3">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-sky-400 via-cyan-400 to-indigo-500 flex items-center justify-center shadow-lg shadow-sky-500/20 shrink-0 ring-1 ring-white/25">
+          <svg aria-hidden="true" class="w-5 h-5 sm:w-6 sm:h-6 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="10.5" cy="6.5" r="3.5" fill="currentColor" fill-opacity="0.25"></circle>
+            <path d="M4 20h16"></path>
+            <path d="M6 20c2-7.5 4-7.5 6 0 1.5-4.5 3-4.5 4.5 0"></path>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base lg:text-lg font-extrabold tracking-[-0.02em] text-white truncate">
+            Quả Bóng Cấp Số Nhân &amp; Game Nảy Lên
+          </h1>
+          <p class="text-[11px] sm:text-xs text-slate-300 hidden sm:block truncate">
+            Mô phỏng Toán 11 (Cấp số nhân lùi vô hạn) kết hợp trò chơi Arcade HTML5
+          </p>
+        </div>
+      </div>
+
+      <nav aria-label="Chế độ học tập" class="header-nav tab-rail w-full lg:w-auto grid grid-cols-3 lg:inline-grid lg:grid-flow-col lg:auto-cols-auto p-1 rounded-xl gap-1">
+        <button id="tabSimBtn" type="button" class="tab-btn active px-2 sm:px-3.5 py-1.5 rounded-lg text-[11px] sm:text-xs lg:text-sm font-semibold">
+          <svg aria-hidden="true" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 20h18"></path>
+            <path d="M5 20c2.2-10 4.5-10 6.7 0 1.8-6 3.6-6 5.4 0 1.1-3 2.1-3 3 0"></path>
+            <circle cx="8.3" cy="8.5" r="2.2"></circle>
+          </svg>
+          <span class="sm:hidden">Mô phỏng</span><span class="hidden sm:inline">Mô Phỏng Toán Học</span>
+        </button>
+        <button id="tabBungeeBtn" type="button" class="tab-btn px-2 sm:px-3.5 py-1.5 rounded-lg text-[11px] sm:text-xs lg:text-sm font-semibold text-slate-300 hover:text-white">
+          <svg aria-hidden="true" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 5h16"></path>
+            <path d="M12 5v3l-2.5 1.8 5 2.4-5 2.4L12 16v1.5"></path>
+            <circle cx="12" cy="19.5" r="2"></circle>
+          </svg>
+          <span class="sm:hidden">Bungee</span><span class="hidden sm:inline">Nhảy Bungee</span>
+        </button>
+        <button id="tabGameBtn" type="button" class="tab-btn px-2 sm:px-3.5 py-1.5 rounded-lg text-[11px] sm:text-xs lg:text-sm font-semibold text-slate-300 hover:text-white">
+          <svg aria-hidden="true" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="7" width="18" height="10" rx="4"></rect>
+            <path d="M8 10v4"></path>
+            <path d="M6 12h4"></path>
+            <circle cx="15.5" cy="11" r="0.8" fill="currentColor"></circle>
+            <circle cx="17.5" cy="13" r="0.8" fill="currentColor"></circle>
+          </svg>
+          <span class="sm:hidden">Trò chơi</span><span class="hidden sm:inline">Trò Chơi Nảy Lên</span>
+        </button>
+      </nav>
+
+      <button id="soundToggleBtn" type="button" title="Bật/Tắt âm thanh" aria-label="Bật hoặc tắt âm thanh"
+        class="header-sound shrink-0 w-10 h-10 rounded-xl bg-slate-900 border border-slate-700/85 text-sky-300 hover:bg-slate-800 hover:border-sky-400/60 flex items-center justify-center transition-colors">
+        <span id="soundIcon" class="text-base leading-none">🔊</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 app-shell py-4 sm:py-5">
+
+    <!-- ========================================================= -->
+    <!-- VIEW 1: GEOMETRIC PROGRESSION BOUNCING BALL SIMULATOR     -->
+    <!-- ========================================================= -->
+    <section id="simView" class="space-y-4 sm:space-y-5">
+
+      <!-- Presets Toolbar -->
+      <div class="preset-strip rounded-xl px-3 py-2.5 sm:px-4 flex flex-wrap items-center gap-2">
+        <span class="w-full sm:w-auto inline-flex items-center gap-1.5 text-xs font-semibold text-sky-300 mr-1">
+          <span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>
+          Đề bài mẫu:
+        </span>
+        <button type="button" data-preset="cd" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-medium">
+          <span>SBT Cánh Diều</span>
+          <span class="font-mono-num text-[11px] px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-400/25">h₀=100, q=1/4</span>
+        </button>
+        <button type="button" data-preset="ctst" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-medium">
+          <span>SGK Chân Trời ST</span>
+          <span class="font-mono-num text-[11px] px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-400/25">h₀=1.2, q=1/2</span>
+        </button>
+        <button type="button" data-preset="ck1" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-medium">
+          <span>Đề CK1</span>
+          <span class="font-mono-num text-[11px] px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-400/25">h₀=50, q=1/2 → S=150m</span>
+        </button>
+        <button type="button" data-preset="hk1" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-medium">
+          <span>Đề HK1 Bẫy ×2</span>
+          <span class="font-mono-num text-[11px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-400/25">h₀=16, q=3/4 → S=112m</span>
+        </button>
+      </div>
+
+      <!-- Top Grid: Canvas + Controls -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
+
+        <!-- Simulation Canvas Stage -->
+        <div class="lg:col-span-8 min-w-0 panel-surface rounded-2xl p-3.5 sm:p-4 flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2.5 mb-3">
+            <div class="min-w-0">
+              <h2 class="text-sm sm:text-base font-bold text-white tracking-[-0.015em]">Quỹ đạo rơi &amp; nảy theo thời gian thực</h2>
+              <p class="text-xs text-slate-300">Độ cao đỉnh <span class="font-mono-num text-sky-300">hₙ = h₀ · qⁿ</span> và vết parabol từng nhịp nảy</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button id="simPlayBtn" type="button"
+                class="min-h-[40px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-sky-400 to-cyan-400 hover:from-sky-300 hover:to-cyan-300 text-slate-950 shadow-lg shadow-sky-500/20 transition active:scale-[0.985]">
+                ▶ Thả bóng
+              </button>
+              <button id="simResetBtn" type="button"
+                class="min-h-[40px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800/90 hover:bg-slate-700 text-slate-100 border border-slate-700 hover:border-slate-500 inline-flex items-center gap-1.5 transition active:scale-[0.985]">
+                <svg aria-hidden="true" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                  <path d="M3 3v5h5"></path>
+                </svg>
+                <span>Đặt lại</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="simCanvasWrap" class="relative w-full rounded-2xl overflow-hidden stage-frame">
+            <canvas id="simCanvas" class="w-full h-full block"></canvas>
+            <!-- Live Telemetry HUD -->
+            <div class="absolute top-2 right-2 sm:top-3 sm:right-3 bg-slate-950/88 backdrop-blur-md border border-slate-700/80 rounded-xl px-2.5 py-1.5 sm:px-3.5 sm:py-2 text-[11px] sm:text-xs space-y-1 pointer-events-none shadow-lg min-w-[148px] sm:min-w-[172px]">
+              <div class="flex items-center justify-between gap-3">
+                <span class="inline-flex items-center gap-1.5 text-slate-300"><span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>Nhịp nảy</span>
+                <span id="liveBounceCount" class="font-mono-num font-bold text-sky-300">0</span>
+              </div>
+              <div class="flex items-center justify-between gap-3">
+                <span class="inline-flex items-center gap-1.5 text-slate-300"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Độ cao</span>
+                <span id="liveHeight" class="font-mono-num font-bold text-emerald-300">16.00 m</span>
+              </div>
+              <div class="flex items-center justify-between gap-3">
+                <span class="inline-flex items-center gap-1.5 text-slate-300"><span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>Đã đi</span>
+                <span id="liveDist" class="font-mono-num font-bold text-amber-300">0.00 m</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Controls & Key Formulas Card -->
+        <div class="lg:col-span-4 min-w-0 space-y-4">
+          <div class="panel-surface rounded-2xl p-4 space-y-3.5">
+            <h2 class="text-sm sm:text-base font-bold text-white border-b border-slate-800/80 pb-2">Tham số mô phỏng</h2>
+
+            <!-- h0 -->
+            <div class="recessed-tile rounded-xl p-3">
+              <div class="flex items-center justify-between gap-2 text-xs mb-1">
+                <label for="inputH0" class="text-slate-200 font-semibold">Độ cao thả ban đầu (h₀)</label>
+                <span id="valH0" class="font-mono-num font-bold text-sky-300 bg-sky-500/15 px-2 py-0.5 rounded-md border border-sky-400/25">16 m</span>
+              </div>
+              <input id="inputH0" type="range" min="1" max="150" step="0.5" value="16" class="w-full" />
+              <div class="flex justify-between text-[11px] text-slate-400 font-mono-num mt-0.5">
+                <span>1 m</span><span>50 m</span><span>100 m</span><span>150 m</span>
+              </div>
+            </div>
+
+            <!-- q -->
+            <div class="recessed-tile rounded-xl p-3">
+              <div class="flex items-center justify-between gap-2 text-xs mb-1">
+                <label for="inputQ" class="text-slate-200 font-semibold">Hệ số nảy / Công bội (q)</label>
+                <span id="valQ" class="font-mono-num font-bold text-cyan-300 bg-cyan-500/15 px-2 py-0.5 rounded-md border border-cyan-400/25">0.75 (3/4)</span>
+              </div>
+              <input id="inputQ" type="range" min="0.10" max="0.92" step="0.01" value="0.75" class="w-full" />
+              <div class="flex justify-between text-[11px] text-slate-400 font-mono-num mt-0.5">
+                <span>0.10</span><span>0.50</span><span>0.75</span><span>0.92</span>
+              </div>
+            </div>
+
+            <!-- Gravity & Speed -->
+            <div class="grid grid-cols-2 gap-3">
+              <div class="min-w-0">
+                <label for="selectG" class="block text-xs text-slate-200 font-semibold mb-1.5">Trọng trường (g)</label>
+                <select id="selectG" class="lab-select w-full rounded-xl border border-slate-700/80 text-xs text-slate-100 px-3 py-2 focus:outline-none focus:border-sky-400">
+                  <option value="9.81" selected>Trái Đất (9.81 m/s²)</option>
+                  <option value="10">Lý thuyết (10 m/s²)</option>
+                  <option value="1.62">Mặt Trăng (1.62 m/s²)</option>
+                  <option value="3.71">Sao Hỏa (3.71 m/s²)</option>
+                </select>
+              </div>
+              <div class="min-w-0">
+                <label for="selectSpeed" class="block text-xs text-slate-200 font-semibold mb-1.5">Tốc độ chiếu</label>
+                <select id="selectSpeed" class="lab-select w-full rounded-xl border border-slate-700/80 text-xs text-slate-100 px-3 py-2 focus:outline-none focus:border-sky-400">
+                  <option value="0.5">0.5× (Chậm)</option>
+                  <option value="1" selected>1× (Thực tế)</option>
+                  <option value="1.8">1.8× (Nhanh)</option>
+                  <option value="3">3× (Rất nhanh)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mathematical Results Card -->
+          <div class="panel-surface rounded-2xl p-4 space-y-3">
+            <h2 class="text-sm sm:text-base font-bold text-white">Công thức &amp; Kết quả lý thuyết</h2>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="min-w-0 recessed-tile rounded-xl p-3 border-t-2 border-t-amber-400">
+                <div class="text-[11px] text-slate-300 font-medium">Tổng quãng đường <span class="katex-inline" data-tex="S_\infty"></span></div>
+                <div id="resSInf" class="kpi-value text-amber-300 mt-1">112.00 m</div>
+                <div class="text-xs text-slate-200 mt-1.5 overflow-x-auto overflow-y-hidden custom-scroll katex-inline" data-tex="h_0 \cdot \dfrac{1+q}{1-q}"></div>
+              </div>
+              <div class="min-w-0 recessed-tile rounded-xl p-3 border-t-2 border-t-emerald-400">
+                <div class="text-[11px] text-slate-300 font-medium">Tổng thời gian <span class="katex-inline" data-tex="T_\infty"></span></div>
+                <div id="resTInf" class="kpi-value text-emerald-300 mt-1">25.19 s</div>
+                <div class="text-xs text-slate-200 mt-1.5 overflow-x-auto overflow-y-hidden custom-scroll katex-inline" data-tex="\sqrt{\dfrac{2h_0}{g}} \cdot \dfrac{1+\sqrt{q}}{1-\sqrt{q}}"></div>
+              </div>
+            </div>
+
+            <div class="rounded-xl bg-sky-950/35 border border-sky-500/30 p-3 text-xs text-slate-200 space-y-1.5 leading-relaxed">
+              <div class="font-bold text-sky-300 flex items-center gap-1.5">
+                <svg aria-hidden="true" class="w-4 h-4 shrink-0 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 18h6"></path>
+                  <path d="M10 22h4"></path>
+                  <path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"></path>
+                </svg>
+                <span>Giải thích nhanh (tránh bẫy nhân 2):</span>
+              </div>
+              <div id="formulaBreakdown" class="overflow-x-auto overflow-y-hidden custom-scroll">
+                S = 16 + 2 × [12 / (1 − 0.75)] = 16 + 2 × 48 = <strong class="text-amber-300">112.00 m</strong>
+              </div>
+              <div class="text-[11px] text-slate-300">
+                Lần rơi đầu chỉ đi xuống (h₀). Từ lần nảy thứ 1 trở đi, mỗi nhịp gồm 1 lượt đi lên và 1 lượt rơi xuống nên tổng cấp số nhân lùi vô hạn phải nhân 2.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Grid: Chart + Data Table -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+        <div class="lg:col-span-7 min-w-0 panel-surface rounded-2xl p-4 flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="min-w-0">
+              <h3 class="text-sm sm:text-base font-bold text-white">Biểu đồ hội tụ: Độ cao hₙ &amp; Quãng đường tích lũy Sₙ</h3>
+              <p class="text-xs text-slate-300">Độ cao giảm theo hàm mũ hₙ = h₀·qⁿ, trong khi Sₙ tiến dần về tiệm cận S∞</p>
+            </div>
+          </div>
+          <div class="chart-box deep-well rounded-xl p-2">
+            <canvas id="mathChart"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 min-w-0 panel-surface rounded-2xl p-4 flex flex-col">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-white">Bảng số hạng cấp số nhân</h3>
+              <p class="text-xs text-slate-300">Theo dõi 12 nhịp nảy đầu tiên</p>
+            </div>
+            <span class="font-mono-num text-[11px] font-semibold text-amber-300 bg-amber-500/10 border border-amber-400/25 px-2 py-0.5 rounded-md">n = 0..12</span>
+          </div>
+          <div class="overflow-x-auto overflow-y-auto custom-scroll table-scroll-sim rounded-xl deep-well">
+            <table class="data-table text-xs">
+              <thead>
+                <tr>
+                  <th>Lần n</th>
+                  <th>Đỉnh hₙ (m)</th>
+                  <th>Lên + Xuống</th>
+                  <th>Tích lũy Sₙ</th>
+                </tr>
+              </thead>
+              <tbody id="bounceTableBody" class="divide-y divide-slate-800/80 text-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Detailed Step-by-Step Guide for Bouncing Ball -->
+      <div class="panel-surface rounded-2xl p-4 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3.5">
+          <div class="flex items-start gap-2.5 min-w-0">
+            <svg aria-hidden="true" class="w-5 h-5 text-sky-400 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+            </svg>
+            <div class="min-w-0">
+              <h3 class="text-sm sm:text-base font-extrabold text-white">Hướng dẫn giải chi tiết chuẩn LaTeX — Bài toán Quả Bóng Rơi</h3>
+              <p class="text-xs text-slate-300">Công thức phân số, căn thức và từng bước biến đổi tự động cập nhật theo h₀, q, g</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-sky-500/15 text-sky-300 border border-sky-400/35">KaTeX • Toán 11</span>
+            <button id="copySimLatexBtn" type="button"
+              class="min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-sky-600/30 border border-slate-700 hover:border-sky-400 text-sky-200 inline-flex items-center gap-1.5 transition">
+              <svg aria-hidden="true" class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <span>Sao chép LaTeX</span>
+            </button>
+          </div>
+        </div>
+        <div id="simDetailedGuide" class="space-y-4 text-[13px] sm:text-sm text-slate-200 leading-7"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 2: BUNGEE JUMPING GEOMETRIC PROGRESSION SIMULATOR    -->
+    <!-- ========================================================= -->
+    <section id="bungeeView" class="hidden space-y-4 sm:space-y-5">
+
+      <!-- Bungee Presets Toolbar -->
+      <div class="preset-strip rounded-xl px-3 py-2.5 sm:px-4 flex flex-wrap items-center gap-2">
+        <span class="w-full sm:w-auto inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-300 mr-1">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          Đề mẫu Bungee:
+        </span>
+        <button type="button" data-bpreset="cd" class="bungee-preset-btn px-3 py-1.5 rounded-lg text-xs font-medium">
+          <span>SGK Cánh Diều Bài 7</span>
+          <span class="font-mono-num text-[11px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-400/25">L=100, q=75%, N=10</span>
+        </button>
+        <button type="button" data-bpreset="ctst" class="bungee-preset-btn px-3 py-1.5 rounded-lg text-xs font-medium">
+          <span>SBT Chân Trời ST Bài 8</span>
+          <span class="font-mono-num text-[11px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-400/25">L=100, q=80%, N=10</span>
+        </button>
+        <button type="button" data-bpreset="tower" class="bungee-preset-btn px-3 py-1.5 rounded-lg text-xs font-medium">
+          <span>Tháp Thấp</span>
+          <span class="font-mono-num text-[11px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-400/25">L=15, q=75%, N=10</span>
+        </button>
+      </div>
+
+      <!-- Bungee Top Grid: Canvas + Controls -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
+
+        <!-- Bungee Canvas Stage -->
+        <div class="lg:col-span-8 min-w-0 panel-surface rounded-2xl p-3.5 sm:p-4 flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2.5 mb-3">
+            <div class="min-w-0">
+              <h2 class="text-sm sm:text-base font-bold text-white tracking-[-0.015em]">Mô phỏng Nhảy Bungee đàn hồi theo cấp số nhân</h2>
+              <p class="text-xs text-slate-300">Bên trái: người nhảy &amp; dây đàn hồi • Bên phải: đồ thị biên độ dao động tắt dần</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button id="bungeePlayBtn" type="button"
+                class="min-h-[40px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-emerald-400 to-teal-400 hover:from-emerald-300 hover:to-teal-300 text-slate-950 shadow-lg shadow-emerald-500/20 transition active:scale-[0.985]">
+                🪂 Nhảy ngay
+              </button>
+              <button id="bungeeResetBtn" type="button"
+                class="min-h-[40px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800/90 hover:bg-slate-700 text-slate-100 border border-slate-700 hover:border-slate-500 inline-flex items-center gap-1.5 transition active:scale-[0.985]">
+                <svg aria-hidden="true" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                  <path d="M3 3v5h5"></path>
+                </svg>
+                <span>Đặt lại</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="bungeeCanvasWrap" class="relative w-full rounded-2xl overflow-hidden stage-frame">
+            <canvas id="bungeeCanvas" class="w-full h-full block"></canvas>
+            <div class="absolute top-2 right-2 sm:top-3 sm:right-3 bg-slate-950/88 backdrop-blur-md border border-slate-700/80 rounded-xl px-2.5 py-1.5 sm:px-3.5 sm:py-2 text-[11px] sm:text-xs space-y-1 pointer-events-none shadow-lg min-w-[158px] sm:min-w-[182px]">
+              <div class="flex items-center justify-between gap-3">
+                <span class="inline-flex items-center gap-1.5 text-slate-300"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Kéo lên thứ</span>
+                <span id="bungeeLivePull" class="font-mono-num font-bold text-emerald-300">0 / 10</span>
+              </div>
+              <div class="flex items-center justify-between gap-3">
+                <span class="inline-flex items-center gap-1.5 text-slate-300"><span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>Độ sâu</span>
+                <span id="bungeeLiveDepth" class="font-mono-num font-bold text-sky-300">0.00 m</span>
+              </div>
+              <div class="flex items-center justify-between gap-3">
+                <span class="inline-flex items-center gap-1.5 text-slate-300"><span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>Tổng đã đi</span>
+                <span id="bungeeLiveDist" class="font-mono-num font-bold text-amber-300">0.00 m</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bungee Controls & Key Results -->
+        <div class="lg:col-span-4 min-w-0 space-y-4">
+          <div class="panel-surface rounded-2xl p-4 space-y-3.5">
+            <h2 class="text-sm sm:text-base font-bold text-white border-b border-slate-800/80 pb-2">Tham số cú nhảy</h2>
+
+            <!-- L -->
+            <div class="recessed-tile rounded-xl p-3">
+              <div class="flex items-center justify-between gap-2 text-xs mb-1">
+                <label for="bungeeInputL" class="text-slate-200 font-semibold">Độ dài rơi lần đầu (L)</label>
+                <span id="bungeeValL" class="font-mono-num font-bold text-emerald-300 bg-emerald-500/15 px-2 py-0.5 rounded-md border border-emerald-400/25">100 m</span>
+              </div>
+              <input id="bungeeInputL" type="range" min="10" max="150" step="5" value="100" class="w-full" />
+              <div class="flex justify-between text-[11px] text-slate-400 font-mono-num mt-0.5">
+                <span>10 m</span><span>50 m</span><span>100 m</span><span>150 m</span>
+              </div>
+            </div>
+
+            <!-- q -->
+            <div class="recessed-tile rounded-xl p-3">
+              <div class="flex items-center justify-between gap-2 text-xs mb-1">
+                <label for="bungeeInputQ" class="text-slate-200 font-semibold">Tỉ lệ dây kéo lên (q)</label>
+                <span id="bungeeValQ" class="font-mono-num font-bold text-cyan-300 bg-cyan-500/15 px-2 py-0.5 rounded-md border border-cyan-400/25">75% (0.75)</span>
+              </div>
+              <input id="bungeeInputQ" type="range" min="0.40" max="0.90" step="0.01" value="0.75" class="w-full" />
+              <div class="flex justify-between text-[11px] text-slate-400 font-mono-num mt-0.5">
+                <span>40%</span><span>60%</span><span>75%</span><span>90%</span>
+              </div>
+            </div>
+
+            <!-- N pulls & Speed -->
+            <div class="grid grid-cols-2 gap-3">
+              <div class="min-w-0 recessed-tile rounded-xl p-3">
+                <div class="flex items-center justify-between gap-1 text-xs mb-1">
+                  <label for="bungeeInputN" class="text-slate-200 font-semibold">Số lần kéo (N)</label>
+                  <span id="bungeeValN" class="font-mono-num font-bold text-amber-300">10</span>
+                </div>
+                <input id="bungeeInputN" type="range" min="1" max="20" step="1" value="10" class="w-full" />
+              </div>
+              <div class="min-w-0">
+                <label for="bungeeSpeed" class="block text-xs text-slate-200 font-semibold mb-1.5">Tốc độ chiếu</label>
+                <select id="bungeeSpeed" class="lab-select w-full rounded-xl border border-slate-700/80 text-xs text-slate-100 px-3 py-2 focus:outline-none focus:border-emerald-400">
+                  <option value="0.5">0.5× (Chậm)</option>
+                  <option value="1" selected>1× (Chuẩn)</option>
+                  <option value="2">2× (Nhanh)</option>
+                  <option value="3.5">3.5× (Rất nhanh)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bungee Summary Cards -->
+          <div class="panel-surface rounded-2xl p-4 space-y-3">
+            <h2 class="text-sm sm:text-base font-bold text-white">Kết quả tính toán (sau N lần)</h2>
+            <div class="grid grid-cols-1 gap-2.5">
+              <div class="recessed-tile rounded-xl p-3 border-l-4 border-l-emerald-400 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-[11px] text-slate-300 font-medium">Chỉ tính N lần được kéo lên</div>
+                  <div class="text-xs text-slate-200 mt-1 overflow-x-auto overflow-y-hidden custom-scroll katex-inline" data-tex="S_{N,\text{lên}} = u_1 \cdot \dfrac{1 - q^N}{1 - q}"></div>
+                </div>
+                <div id="bungeeResUp" class="kpi-value text-emerald-300 shrink-0">283.10 m</div>
+              </div>
+              <div class="recessed-tile rounded-xl p-3 border border-amber-400/35 border-l-4 border-l-amber-400 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-[11px] text-amber-200 font-semibold">Tổng cả rơi &amp; kéo lên (sau N nhịp)</div>
+                  <div class="text-xs text-slate-200 mt-1 overflow-x-auto overflow-y-hidden custom-scroll katex-inline" data-tex="S_{\text{tổng}} = L + 2 \cdot S_{N,\text{lên}}"></div>
+                </div>
+                <div id="bungeeResTotal" class="kpi-value text-amber-300 shrink-0">666.20 m</div>
+              </div>
+              <div class="recessed-tile rounded-xl p-3 border-l-4 border-l-sky-400 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-[11px] text-slate-300 font-medium">Tổng vô hạn đến khi dừng hẳn</div>
+                  <div class="text-xs text-slate-200 mt-1 overflow-x-auto overflow-y-hidden custom-scroll katex-inline" data-tex="S_\infty = L \cdot \dfrac{1+q}{1-q}"></div>
+                </div>
+                <div id="bungeeResInf" class="kpi-value text-sky-300 shrink-0">700.00 m</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bungee Detailed Solution Guide + Table -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
+        <div class="lg:col-span-7 min-w-0 panel-surface rounded-2xl p-4 sm:p-5 space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3.5">
+            <div class="flex items-start gap-2.5 min-w-0">
+              <svg aria-hidden="true" class="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+              </svg>
+              <div class="min-w-0">
+                <h3 class="text-sm sm:text-base font-extrabold text-white">Hướng dẫn giải chi tiết chuẩn LaTeX — Bài toán Nhảy Bungee</h3>
+                <p class="text-xs text-slate-300">Phân biệt rõ tổng N lần kéo lên với tổng quãng đường thực tế cả rơi và kéo lên</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/35">KaTeX • Toán 11</span>
+              <button id="copyBungeeLatexBtn" type="button"
+                class="min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-emerald-600/30 border border-slate-700 hover:border-emerald-400 text-emerald-200 inline-flex items-center gap-1.5 transition">
+                <svg aria-hidden="true" class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                <span>Sao chép LaTeX</span>
+              </button>
+            </div>
+          </div>
+          <div id="bungeeDetailedGuide" class="space-y-4 text-[13px] sm:text-sm text-slate-200 leading-7"></div>
+        </div>
+
+        <div class="lg:col-span-5 min-w-0 panel-surface rounded-2xl p-4 flex flex-col lg:sticky lg:top-20">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-white">Bảng chi tiết từng nhịp nhảy Bungee</h3>
+              <p class="text-xs text-slate-300">Đối chiếu tổng kéo lên và tổng thực tế</p>
+            </div>
+          </div>
+          <div class="overflow-x-auto overflow-y-auto custom-scroll table-scroll-bungee rounded-xl deep-well">
+            <table class="data-table text-xs">
+              <thead>
+                <tr>
+                  <th>Nhịp k</th>
+                  <th>Kéo lên uₖ</th>
+                  <th>Tổng lên</th>
+                  <th>Tổng cả rơi</th>
+                </tr>
+              </thead>
+              <tbody id="bungeeTableBody" class="divide-y divide-slate-800/80 text-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 3: PLAYER BOUNCING UP ARCADE GAME                    -->
+    <!-- ========================================================= -->
+    <section id="gameView" class="hidden space-y-4 sm:space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
+
+        <!-- Main Game Arena -->
+        <div class="lg:col-span-8 min-w-0 panel-surface rounded-2xl p-3.5 sm:p-4 flex flex-col items-center">
+          <div class="w-full flex flex-wrap items-center justify-between gap-2.5 mb-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="px-3 py-1.5 rounded-xl recessed-tile text-xs flex items-center gap-1.5">
+                <span class="text-slate-300">Điểm:</span>
+                <span id="gameScore" class="font-mono-num font-extrabold text-amber-300 text-sm">0</span>
+              </div>
+              <div class="px-3 py-1.5 rounded-xl recessed-tile text-xs flex items-center gap-1.5">
+                <span class="text-slate-300">Độ cao:</span>
+                <span id="gameHeight" class="font-mono-num font-extrabold text-sky-300 text-sm">0 m</span>
+              </div>
+              <div class="px-3 py-1.5 rounded-xl recessed-tile text-xs flex items-center gap-1.5">
+                <span class="text-slate-300">Kỷ lục:</span>
+                <span id="gameBest" class="font-mono-num font-extrabold text-emerald-300 text-sm">0</span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+              <button id="gamePauseBtn" type="button"
+                class="min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-100 inline-flex items-center gap-1.5 transition">
+                <svg aria-hidden="true" class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="6" y="4" width="4" height="16"></rect>
+                  <rect x="14" y="4" width="4" height="16"></rect>
+                </svg>
+                <span>Tạm dừng</span>
+              </button>
+              <button id="gameRestartBtn" type="button"
+                class="min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-sky-400 to-cyan-400 hover:from-sky-300 hover:to-cyan-300 text-slate-950 shadow-md shadow-sky-500/20 inline-flex items-center gap-1.5 transition">
+                <svg aria-hidden="true" class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                  <path d="M3 3v5h5"></path>
+                </svg>
+                <span>Chơi mới</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Game Canvas Container -->
+          <div id="gameCanvasWrap" class="relative w-full max-w-[500px] rounded-2xl overflow-hidden stage-frame border-2 border-slate-700/80">
+            <canvas id="gameCanvas" class="w-full h-full block"></canvas>
+
+            <!-- Start Overlay -->
+            <div id="gameStartOverlay" class="absolute inset-0 bg-slate-950/84 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center z-10">
+              <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shadow-lg shadow-orange-500/35 mb-4 ring-1 ring-white/25">
+                <svg aria-hidden="true" class="w-9 h-9 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="9" r="5"></circle>
+                  <path d="M12 4a8 8 0 0 1 0 10"></path>
+                  <path d="M7 9h10"></path>
+                  <path d="M6 19h12"></path>
+                </svg>
+              </div>
+              <h2 class="text-2xl font-extrabold text-white mb-2 tracking-[-0.02em]">Bóng Nảy Siêu Cấp</h2>
+              <p class="text-xs sm:text-sm text-slate-200 max-w-xs mb-5 leading-relaxed">
+                Điều khiển quả bóng nảy lên cao mãi không ngừng! Ăn sao vàng để tăng điểm, đạp lò xo để bay vọt và tránh rơi xuống vực.
+              </p>
+              <button id="gameStartBtn" type="button"
+                class="min-h-[44px] px-6 py-3 rounded-xl font-extrabold text-sm bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 shadow-lg shadow-orange-500/30 inline-flex items-center gap-2 transition active:scale-[0.985]">
+                <svg aria-hidden="true" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                  <polygon points="6 4 20 12 6 20 6 4"></polygon>
+                </svg>
+                <span>BẮT ĐẦU CHƠI</span>
+              </button>
+              <div class="flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-slate-300 mt-4">
+                <span>Phím</span>
+                <kbd class="keycap">←</kbd><kbd class="keycap">→</kbd>
+                <span>hoặc</span>
+                <kbd class="keycap">A</kbd><kbd class="keycap">D</kbd>
+                <span>• Vuốt hoặc bấm nút bên dưới</span>
+              </div>
+            </div>
+
+            <!-- Pause Overlay -->
+            <div id="gamePauseOverlay" class="hidden absolute inset-0 bg-slate-950/80 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center z-10">
+              <h3 class="text-2xl font-extrabold text-white mb-3">Đã Tạm Dừng</h3>
+              <button id="gameResumeBtn" type="button"
+                class="min-h-[42px] px-6 py-2.5 rounded-xl font-bold text-sm bg-gradient-to-r from-sky-400 to-cyan-400 hover:from-sky-300 hover:to-cyan-300 text-slate-950 shadow-lg shadow-sky-500/25 inline-flex items-center gap-2 transition active:scale-[0.985]">
+                <svg aria-hidden="true" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                  <polygon points="6 4 20 12 6 20 6 4"></polygon>
+                </svg>
+                <span>Tiếp tục chơi</span>
+              </button>
+            </div>
+
+            <!-- Game Over Overlay -->
+            <div id="gameOverOverlay" class="hidden absolute inset-0 bg-slate-950/88 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center z-10">
+              <div class="w-14 h-14 rounded-2xl bg-rose-500/15 border border-rose-400/40 flex items-center justify-center mb-3">
+                <svg aria-hidden="true" class="w-7 h-7 text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3v12"></path>
+                  <path d="m7 10 5 5 5-5"></path>
+                  <path d="M5 20h14"></path>
+                </svg>
+              </div>
+              <h3 class="text-2xl font-extrabold text-rose-400 mb-1">Rơi Mất Rồi!</h3>
+              <p class="text-xs text-slate-300 mb-4">Quả bóng đã rơi khỏi màn hình</p>
+              <div class="grid grid-cols-2 gap-3 w-full max-w-xs mb-5">
+                <div class="rounded-xl recessed-tile p-3">
+                  <div class="text-[11px] text-slate-300">Tổng điểm</div>
+                  <div id="finalScore" class="font-mono-num text-xl font-extrabold text-amber-300 mt-0.5">0</div>
+                </div>
+                <div class="rounded-xl recessed-tile p-3">
+                  <div class="text-[11px] text-slate-300">Độ cao đạt được</div>
+                  <div id="finalHeight" class="font-mono-num text-xl font-extrabold text-sky-300 mt-0.5">0 m</div>
+                </div>
+              </div>
+              <button id="gameRetryBtn" type="button"
+                class="min-h-[44px] px-6 py-3 rounded-xl font-extrabold text-sm bg-gradient-to-r from-emerald-400 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 shadow-lg shadow-cyan-500/25 inline-flex items-center gap-2 transition active:scale-[0.985]">
+                <svg aria-hidden="true" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                  <path d="M3 3v5h5"></path>
+                </svg>
+                <span>Chơi lại ngay</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Mobile / Touch On-screen Controls -->
+          <div class="w-full max-w-[500px] grid grid-cols-2 gap-3 mt-3">
+            <button id="touchLeftBtn" type="button"
+              class="min-h-[56px] py-3.5 rounded-xl recessed-tile hover:border-sky-400/50 active:bg-sky-400 active:text-slate-950 text-slate-100 font-bold text-sm select-none touch-manipulation inline-flex items-center justify-center gap-2 transition">
+              <svg aria-hidden="true" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m15 18-6-6 6-6"></path>
+              </svg>
+              <span>Sang Trái</span>
+            </button>
+            <button id="touchRightBtn" type="button"
+              class="min-h-[56px] py-3.5 rounded-xl recessed-tile hover:border-sky-400/50 active:bg-sky-400 active:text-slate-950 text-slate-100 font-bold text-sm select-none touch-manipulation inline-flex items-center justify-center gap-2 transition">
+              <span>Sang Phải</span>
+              <svg aria-hidden="true" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m9 18 6-6-6-6"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Game Guide & Legend Panel -->
+        <div class="lg:col-span-4 min-w-0 space-y-4">
+          <div class="panel-surface rounded-2xl p-4 space-y-3">
+            <h3 class="text-sm sm:text-base font-bold text-white">Cách chơi &amp; Điều khiển</h3>
+            <ul class="text-xs text-slate-200 space-y-2.5 leading-relaxed">
+              <li class="flex items-start gap-2.5">
+                <svg aria-hidden="true" class="w-4 h-4 text-sky-400 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+                  <path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M8 13h8"></path>
+                </svg>
+                <span>Dùng phím <kbd class="keycap">←</kbd> <kbd class="keycap">→</kbd> hoặc <kbd class="keycap">A</kbd> <kbd class="keycap">D</kbd> để di chuyển ngang. Có thể kéo trực tiếp trên màn hình cảm ứng hoặc giữ 2 nút bên dưới.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <svg aria-hidden="true" class="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m17 2 4 4-4 4"></path>
+                  <path d="M3 11v-1a4 4 0 0 1 4-4h14"></path>
+                  <path d="m7 22-4-4 4-4"></path>
+                  <path d="M21 13v1a4 4 0 0 1-4 4H3"></path>
+                </svg>
+                <span>Bóng đi ra mép trái sẽ tự động xuất hiện ở mép phải (và ngược lại) để cứu nguy nhanh!</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <svg aria-hidden="true" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                </svg>
+                <span>Thu thập <strong class="text-amber-300">Sao Vàng (+50 điểm)</strong> và vật phẩm <strong class="text-orange-300">Tên Lửa q=2</strong> để bay vọt qua nhiều tầng liên tiếp.</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="panel-surface rounded-2xl p-4 space-y-3">
+            <h3 class="text-sm sm:text-base font-bold text-white">Các loại bậc nảy</h3>
+            <div class="space-y-2 text-xs">
+              <div class="flex items-center gap-3 p-2.5 rounded-xl recessed-tile">
+                <span class="w-10 h-3 rounded-full bg-emerald-400 shrink-0 shadow shadow-emerald-400/40"></span>
+                <div>
+                  <div class="font-semibold text-emerald-300">Bậc Cơ Bản</div>
+                  <div class="text-slate-300">Chắc chắn, nảy ổn định.</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-3 p-2.5 rounded-xl recessed-tile">
+                <span class="w-10 h-3 rounded-full bg-sky-400 shrink-0 shadow shadow-sky-400/40"></span>
+                <div>
+                  <div class="font-semibold text-sky-300">Bậc Di Chuyển</div>
+                  <div class="text-slate-300">Trượt qua lại ngang màn hình.</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-3 p-2.5 rounded-xl recessed-tile">
+                <span class="w-10 h-3 rounded-full bg-amber-400 shrink-0 shadow shadow-amber-400/40"></span>
+                <div>
+                  <div class="font-semibold text-amber-300">Bậc Lò Xo Siêu Nảy</div>
+                  <div class="text-slate-300">Bật cao gấp 1.75 lần bình thường!</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-3 p-2.5 rounded-xl recessed-tile">
+                <span class="w-10 h-3 rounded-full bg-rose-400 shrink-0 border border-dashed border-rose-200"></span>
+                <div>
+                  <div class="font-semibold text-rose-300">Bậc Dễ Vỡ</div>
+                  <div class="text-slate-300">Chỉ nảy được 1 lần rồi vỡ tan.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-surface rounded-2xl p-4 space-y-2.5">
+            <h3 class="text-sm sm:text-base font-bold text-white">Độ khó trò chơi</h3>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-diff="easy" class="diff-btn py-2 rounded-xl text-xs font-semibold bg-slate-800 border border-slate-700 text-slate-300 hover:text-white transition">Dễ</button>
+              <button type="button" data-diff="normal" class="diff-btn py-2 rounded-xl text-xs font-semibold bg-sky-600 border border-sky-400 text-white transition">Vừa</button>
+              <button type="button" data-diff="hard" class="diff-btn py-2 rounded-xl text-xs font-semibold bg-slate-800 border border-slate-700 text-slate-300 hover:text-white transition">Khó</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-slate-800/75 bg-[#050a14]/85" style="padding-bottom: env(safe-area-inset-bottom);">
+    <div class="app-shell py-3 flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs text-slate-400">
+      <span>Toán 11 — Cấp số nhân &amp; Cấp số nhân lùi vô hạn</span>
+      <span>Một tệp HTML độc lập • Điện thoại, máy tính &amp; TV lớp học</span>
+    </div>
+  </footer>
+
+  <!-- In-page Toast Notification -->
+  <div id="appToast" role="status" aria-live="polite" style="bottom: max(1rem, env(safe-area-inset-bottom));" class="fixed left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:right-5 sm:bottom-5 z-50 hidden max-w-[calc(100vw-2rem)] px-4 py-2.5 rounded-xl bg-slate-900/95 backdrop-blur-md border border-sky-400/50 text-sky-100 text-xs font-semibold shadow-2xl shadow-sky-950/70 transition-opacity"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================
+      // KATEX MATH RENDERER & COPY HELPERS
+      // =========================================================
+      function readBraceGroup(str, idx) {
+        while (idx < str.length && str[idx] === ' ') idx++;
+        if (str[idx] === '\\') {
+          let end = idx + 1;
+          while (end < str.length && /[a-zA-Z]/.test(str[end])) end++;
+          if (end === idx + 1 && end < str.length) end++;
+          return { content: str.slice(idx, end), next: end };
+        }
+        if (str[idx] !== '{') return { content: str[idx] || '', next: idx + 1 };
+        let depth = 0;
+        const start = idx + 1;
+        for (let i = idx; i < str.length; i++) {
+          if (str[i] === '{') depth++;
+          else if (str[i] === '}') {
+            depth--;
+            if (depth === 0) return { content: str.slice(start, i), next: i + 1 };
+          }
+        }
+        return { content: str.slice(start), next: str.length };
+      }
+
+      function renderLatexFallbackInner(src) {
+        let out = '';
+        let i = 0;
+        const s = src.trim();
+
+        // Handle \begin{aligned} ... \end{aligned}
+        const alignedMatch = s.match(/^\\begin\{aligned\}([\s\S]*)\\end\{aligned\}$/);
+        if (alignedMatch) {
+          const rows = alignedMatch[1].split('\\\\').map((r) => r.trim()).filter(Boolean);
+          const trs = rows.map((row) => {
+            const cols = row.split('&').map((c) => `<td>${renderLatexFallbackInner(c)}</td>`).join('');
+            return `<tr>${cols}</tr>`;
+          }).join('');
+          return `<table class="tex-aligned">${trs}</table>`;
+        }
+
+        while (i < s.length) {
+          if (s[i] === '\\') {
+            // Command
+            if (s.startsWith('\\dfrac', i) || s.startsWith('\\frac', i)) {
+              const cmdLen = s.startsWith('\\dfrac', i) ? 6 : 5;
+              const num = readBraceGroup(s, i + cmdLen);
+              const den = readBraceGroup(s, num.next);
+              out += `<span class="tex-frac"><span class="tex-num">${renderLatexFallbackInner(num.content)}</span><span class="tex-den">${renderLatexFallbackInner(den.content)}</span></span>`;
+              i = den.next;
+              continue;
+            }
+            if (s.startsWith('\\sqrt', i)) {
+              const g = readBraceGroup(s, i + 5);
+              out += `<span class="tex-sqrt"><span class="tex-sqrt-rad">√</span><span class="tex-sqrt-body">${renderLatexFallbackInner(g.content)}</span></span>`;
+              i = g.next;
+              continue;
+            }
+            if (s.startsWith('\\boxed', i)) {
+              const g = readBraceGroup(s, i + 6);
+              out += `<span class="tex-boxed">${renderLatexFallbackInner(g.content)}</span>`;
+              i = g.next;
+              continue;
+            }
+            if (s.startsWith('\\mathbf', i)) {
+              const g = readBraceGroup(s, i + 7);
+              out += `<strong class="text-amber-300">${renderLatexFallbackInner(g.content)}</strong>`;
+              i = g.next;
+              continue;
+            }
+            if (s.startsWith('\\text', i)) {
+              const g = readBraceGroup(s, i + 5);
+              out += `<span class="tex-text">${g.content}</span>`;
+              i = g.next;
+              continue;
+            }
+            if (s.startsWith('\\mathbb', i)) {
+              const g = readBraceGroup(s, i + 7);
+              out += g.content === 'N' ? 'ℕ' : g.content;
+              i = g.next;
+              continue;
+            }
+            if (s.startsWith('\\sum', i)) {
+              let j = i + 4;
+              let bot = '';
+              let top = '';
+              while (j < s.length && (s[j] === '_' || s[j] === '^' || s[j] === ' ')) {
+                if (s[j] === ' ') { j++; continue; }
+                const sym = s[j];
+                const g = readBraceGroup(s, j + 1);
+                if (sym === '_') bot = renderLatexFallbackInner(g.content);
+                else top = renderLatexFallbackInner(g.content);
+                j = g.next;
+              }
+              out += `<span class="tex-sum"><span class="tex-sum-top">${top}</span><span class="tex-sum-sym">∑</span><span class="tex-sum-bot">${bot}</span></span>`;
+              i = j;
+              continue;
+            }
+            const symMap = [
+              ['\\Rightarrow', ' ⇒ '],
+              ['\\approx', ' ≈ '],
+              ['\\infty', '∞'],
+              ['\\cdots', '⋯'],
+              ['\\cdot', ' · '],
+              ['\\quad', '&emsp;'],
+              ['\\left(', '('],
+              ['\\right)', ')'],
+              ['\\left[', '['],
+              ['\\right]', ']'],
+              ['\\in', ' ∈ '],
+              ['\\to', ' → '],
+              ['\\;', ' '],
+              ['\\,', ' ']
+            ];
+            let matched = false;
+            for (const [cmd, rep] of symMap) {
+              if (s.startsWith(cmd, i)) {
+                out += rep;
+                i += cmd.length;
+                matched = true;
+                break;
+              }
+            }
+            if (matched) continue;
+            i++;
+            continue;
+          }
+
+          if (s[i] === '_' || s[i] === '^') {
+            const tag = s[i] === '_' ? 'sub' : 'sup';
+            const g = readBraceGroup(s, i + 1);
+            out += `<${tag}>${renderLatexFallbackInner(g.content)}</${tag}>`;
+            i = g.next;
+            continue;
+          }
+
+          if (s[i] === '{' || s[i] === '}') {
+            i++;
+            continue;
+          }
+
+          // Italicize single Latin math variables
+          if (/[a-zA-Z]/.test(s[i])) {
+            out += `<i>${s[i]}</i>`;
+          } else if (s[i] === '-') {
+            out += '−';
+          } else {
+            out += s[i];
+          }
+          i++;
+        }
+        return out;
+      }
+
+      function tex(latex, displayMode = false) {
+        if (window.katex && typeof window.katex.renderToString === 'function') {
+          try {
+            return window.katex.renderToString(latex, {
+              displayMode,
+              throwOnError: false,
+              strict: false
+            });
+          } catch (e) {}
+        }
+        const rendered = renderLatexFallbackInner(latex);
+        return displayMode
+          ? `<div class="tex-math tex-display">${rendered}</div>`
+          : `<span class="tex-math">${rendered}</span>`;
+      }
+
+      function qToLatex(q) {
+        const map = {
+          '0.20': '\\dfrac{1}{5}',
+          '0.25': '\\dfrac{1}{4}',
+          '0.40': '\\dfrac{2}{5}',
+          '0.50': '\\dfrac{1}{2}',
+          '0.60': '\\dfrac{3}{5}',
+          '0.75': '\\dfrac{3}{4}',
+          '0.80': '\\dfrac{4}{5}'
+        };
+        return map[q.toFixed(2)] || q.toFixed(2);
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('appToast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+      }
+
+      function copyTextSafe(text, successMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(
+            () => showToast(successMsg),
+            () => fallbackCopy(text, successMsg)
+          );
+        } else {
+          fallbackCopy(text, successMsg);
+        }
+      }
+
+      function fallbackCopy(text, successMsg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(successMsg);
+        } catch (e) {
+          showToast('Không thể sao chép tự động.');
+        }
+        document.body.removeChild(ta);
+      }
+
+      let latestSimLatex = '';
+      let latestBungeeLatex = '';
+
+      // =========================================================
+      // AUDIO ENGINE (Web Audio API - zero external audio files)
+      // =========================================================
+      let audioCtx = null;
+      let soundEnabled = true;
+
+      function ensureAudio() {
+        if (!soundEnabled) return null;
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playTone(freq, duration, type = 'sine', volume = 0.12, endFreq = null) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (endFreq !== null) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+        }
+        gain.gain.setValueAtTime(volume, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      }
+
+      function playSimBounceSound(bounceIndex) {
+        const baseFreq = Math.min(980, 200 + bounceIndex * 55);
+        playTone(baseFreq, 0.09, 'triangle', 0.14, baseFreq * 0.65);
+      }
+
+      function playGameBounceSound(isSpring) {
+        if (isSpring) {
+          playTone(320, 0.22, 'sine', 0.16, 880);
+        } else {
+          playTone(260, 0.1, 'triangle', 0.13, 460);
+        }
+      }
+
+      function playStarSound() {
+        playTone(660, 0.08, 'sine', 0.12, 990);
+        setTimeout(() => playTone(990, 0.12, 'sine', 0.12, 1320), 65);
+      }
+
+      function playBreakSound() {
+        playTone(190, 0.12, 'sawtooth', 0.1, 70);
+      }
+
+      function playGameOverSound() {
+        playTone(300, 0.35, 'sawtooth', 0.13, 85);
+      }
+
+      // =========================================================
+      // TAB SWITCHING & GLOBAL SOUND TOGGLE
+      // =========================================================
+      let activeTab = 'sim';
+      const tabSimBtn = document.getElementById('tabSimBtn');
+      const tabBungeeBtn = document.getElementById('tabBungeeBtn');
+      const tabGameBtn = document.getElementById('tabGameBtn');
+      const simView = document.getElementById('simView');
+      const bungeeView = document.getElementById('bungeeView');
+      const gameView = document.getElementById('gameView');
+      const soundToggleBtn = document.getElementById('soundToggleBtn');
+      const soundIcon = document.getElementById('soundIcon');
+
+      soundToggleBtn.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        soundIcon.textContent = soundEnabled ? '🔊' : '🔇';
+        if (soundEnabled) ensureAudio();
+      });
+
+      function setTabBtnStyle(btn, isActive) {
+        if (isActive) {
+          btn.classList.add('active');
+          btn.classList.remove('text-slate-300');
+        } else {
+          btn.classList.remove('active');
+          btn.classList.add('text-slate-300');
+        }
+      }
+
+      function switchTab(tab) {
+        activeTab = tab;
+        simView.classList.toggle('hidden', tab !== 'sim');
+        bungeeView.classList.toggle('hidden', tab !== 'bungee');
+        gameView.classList.toggle('hidden', tab !== 'game');
+
+        setTabBtnStyle(tabSimBtn, tab === 'sim');
+        setTabBtnStyle(tabBungeeBtn, tab === 'bungee');
+        setTabBtnStyle(tabGameBtn, tab === 'game');
+
+        if (tab !== 'sim' && sim.running) toggleSimPlay();
+        if (tab !== 'bungee' && bungee.running) toggleBungeePlay();
+        if (tab !== 'game' && gameState.status === 'playing') pauseGame();
+
+        if (tab === 'sim') {
+          resizeSimCanvas();
+          drawSim();
+        } else if (tab === 'bungee') {
+          resizeBungeeCanvas();
+          drawBungee();
+        } else {
+          resizeGameCanvas();
+          drawGame();
+        }
+      }
+
+      tabSimBtn.addEventListener('click', () => switchTab('sim'));
+      tabBungeeBtn.addEventListener('click', () => switchTab('bungee'));
+      tabGameBtn.addEventListener('click', () => switchTab('game'));
+
+      // =========================================================
+      // PART 1: GEOMETRIC PROGRESSION BOUNCING BALL SIMULATOR
+      // =========================================================
+      const simCanvas = document.getElementById('simCanvas');
+      const simCtx = simCanvas.getContext('2d');
+      const simCanvasWrap = document.getElementById('simCanvasWrap');
+
+      const inputH0 = document.getElementById('inputH0');
+      const inputQ = document.getElementById('inputQ');
+      const selectG = document.getElementById('selectG');
+      const selectSpeed = document.getElementById('selectSpeed');
+      const valH0 = document.getElementById('valH0');
+      const valQ = document.getElementById('valQ');
+      const resSInf = document.getElementById('resSInf');
+      const resTInf = document.getElementById('resTInf');
+      const formulaBreakdown = document.getElementById('formulaBreakdown');
+      const bounceTableBody = document.getElementById('bounceTableBody');
+      const simPlayBtn = document.getElementById('simPlayBtn');
+      const simResetBtn = document.getElementById('simResetBtn');
+      const liveBounceCount = document.getElementById('liveBounceCount');
+      const liveHeight = document.getElementById('liveHeight');
+      const liveDist = document.getElementById('liveDist');
+
+      const sim = {
+        h0: 16,
+        q: 0.75,
+        g: 9.81,
+        speed: 1,
+        running: false,
+        finished: false,
+        y: 16,         // meters above floor
+        vy: 0,         // m/s (positive = upward)
+        t: 0,          // elapsed simulation seconds
+        bounces: 0,
+        dist: 0,
+        squash: 0,     // 0..1 squash effect on impact
+        trail: [],     // { tNorm, h }
+        peaks: [],     // { n, h, tNorm }
+        rafId: null,
+        lastFrameTime: 0
+      };
+
+      let mathChart = null;
+
+      function formatFractionHint(q) {
+        const map = {
+          '0.25': ' (1/4)',
+          '0.50': ' (1/2)',
+          '0.75': ' (3/4)',
+          '0.20': ' (1/5)',
+          '0.40': ' (2/5)',
+          '0.60': ' (3/5)',
+          '0.80': ' (4/5)'
+        };
+        const key = q.toFixed(2);
+        return key + (map[key] || '');
+      }
+
+      function computeSimTheory() {
+        const h0 = sim.h0;
+        const q = sim.q;
+        const g = sim.g;
+        const sInf = h0 * (1 + q) / (1 - q);
+        const t0 = Math.sqrt((2 * h0) / g);
+        const tInf = t0 * (1 + Math.sqrt(q)) / (1 - Math.sqrt(q));
+        return { sInf, tInf, t0 };
+      }
+
+      function updateMathOutputs() {
+        valH0.textContent = `${sim.h0} m`;
+        valQ.textContent = formatFractionHint(sim.q);
+
+        const { sInf, tInf } = computeSimTheory();
+        resSInf.textContent = `${sInf.toFixed(2)} m`;
+        resTInf.textContent = `${tInf.toFixed(2)} s`;
+
+        const h1 = sim.h0 * sim.q;
+        const geomSum = h1 / (1 - sim.q);
+        formulaBreakdown.innerHTML = tex(
+          `S_\\infty = ${sim.h0} + 2 \\cdot \\dfrac{${h1.toFixed(2)}}{1 - ${sim.q.toFixed(2)}} = ${sim.h0} + 2 \\cdot ${geomSum.toFixed(2)} = \\mathbf{${sInf.toFixed(2)}\\text{ m}}`,
+          true
+        );
+
+        // Build table & chart arrays
+        const labels = [];
+        const heights = [];
+        const cumDists = [];
+        let rowsHtml = '';
+        let cum = sim.h0;
+
+        for (let n = 0; n <= 12; n++) {
+          const hn = sim.h0 * Math.pow(sim.q, n);
+          const legDist = n === 0 ? sim.h0 : 2 * hn;
+          if (n > 0) cum += legDist;
+          labels.push(`n=${n}`);
+          heights.push(Number(hn.toFixed(3)));
+          cumDists.push(Number(cum.toFixed(3)));
+
+          rowsHtml += `
+            <tr class="${n === 0 ? 'bg-sky-950/30' : 'hover:bg-slate-800/50'}">
+              <td class="py-1.5 px-3 font-semibold text-sky-300">${n === 0 ? '0 (Thả)' : n}</td>
+              <td class="py-1.5 px-3 font-mono">${hn.toFixed(2)}</td>
+              <td class="py-1.5 px-3 font-mono text-slate-300">${n === 0 ? hn.toFixed(2) + ' (rơi)' : legDist.toFixed(2)}</td>
+              <td class="py-1.5 px-3 font-mono font-semibold text-amber-300">${cum.toFixed(2)}</td>
+            </tr>
+          `;
+        }
+        bounceTableBody.innerHTML = rowsHtml;
+
+        const simGuideEl = document.getElementById('simDetailedGuide');
+        if (simGuideEl) {
+          const h2 = sim.h0 * sim.q * sim.q;
+          const h3 = h2 * sim.q;
+          const t0Val = Math.sqrt((2 * sim.h0) / sim.g);
+          const sqrtQ = Math.sqrt(sim.q);
+          const qTex = qToLatex(sim.q);
+          const wrongNoDouble = sim.h0 + geomSum;
+
+          latestSimLatex = String.raw`\textbf{Đề bài:} Thả một quả bóng từ độ cao $h_0 = ` + sim.h0 + String.raw`\text{ m}$ xuống sàn ($g = ` + sim.g + String.raw`\text{ m/s}^2$). Sau mỗi lần chạm đất, bóng nảy lên độ cao bằng $q = ` + sim.q.toFixed(2) + String.raw`$ độ cao trước đó. Tính tổng quãng đường $S_\infty$ và tổng thời gian $T_\infty$ quả bóng chuyển động đến khi dừng hẳn.
+
+\textbf{Lời giải:}
+1) Độ cao lần nảy thứ $n$: $h_n = h_0 q^n = ` + sim.h0 + String.raw` \cdot (` + sim.q.toFixed(2) + String.raw`)^n$, với $h_1 = ` + h1.toFixed(2) + String.raw`\text{ m}$.
+2) Tổng quãng đường:
+$$S_\infty = h_0 + 2\sum_{n=1}^{\infty} h_n = ` + sim.h0 + String.raw` + 2\cdot\dfrac{` + h1.toFixed(2) + String.raw`}{1 - ` + sim.q.toFixed(2) + String.raw`} = ` + sim.h0 + String.raw` \cdot \dfrac{1 + ` + sim.q.toFixed(2) + String.raw`}{1 - ` + sim.q.toFixed(2) + String.raw`} = ` + sInf.toFixed(2) + String.raw`\text{ m}.$$
+3) Tổng thời gian:
+$$T_\infty = \sqrt{\dfrac{2h_0}{g}} \cdot \dfrac{1 + \sqrt{q}}{1 - \sqrt{q}} \approx ` + t0Val.toFixed(2) + String.raw` \cdot \dfrac{1 + ` + sqrtQ.toFixed(3) + String.raw`}{1 - ` + sqrtQ.toFixed(3) + String.raw`} \approx ` + tInf.toFixed(2) + String.raw`\text{ s}.$$`;
+
+          simGuideEl.innerHTML = `
+            <!-- Auto-generated Exam Statement -->
+            <div class="rounded-xl bg-sky-950/35 border border-sky-700/40 p-3.5">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-sky-400 mb-1">Đề bài tương ứng</div>
+              <p class="text-slate-100">
+                Từ độ cao ${tex(`h_0 = ${sim.h0}\\text{ m}`)}, người ta thả một quả bóng rơi tự do xuống mặt đất (lấy ${tex(`g = ${sim.g}\\text{ m/s}^2`)}).
+                Giả sử sau mỗi lần chạm đất, quả bóng nảy lên độ cao bằng ${tex(`q = ${qTex}`)} (${Math.round(sim.q * 100)}%) độ cao của lần rơi ngay trước đó.
+                Tính <strong>tổng quãng đường ${tex('S_\\infty')}</strong> và <strong>tổng thời gian ${tex('T_\\infty')}</strong> quả bóng chuyển động cho đến khi dừng hẳn.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <!-- Step 1 -->
+              <div class="rounded-xl bg-slate-900/85 border border-slate-800 p-4 space-y-2">
+                <div class="flex items-center gap-2">
+                  <span class="step-badge bg-sky-500/20 text-sky-300 border border-sky-500/40">1</span>
+                  <h4 class="font-bold text-sky-300">Thiết lập dãy độ cao (Cấp số nhân lùi vô hạn)</h4>
+                </div>
+                <p>Gọi ${tex('h_n')} (${tex('n \\in \\mathbb{N}^*')}) là độ cao cực đại quả bóng đạt được ở lần nảy thứ ${tex('n')}:</p>
+                ${tex(`\\begin{aligned}
+                  h_1 &= h_0 \\cdot q = ${sim.h0} \\cdot ${qTex} = ${h1.toFixed(2)}\\text{ m} \\\\
+                  h_2 &= h_1 \\cdot q = ${h1.toFixed(2)} \\cdot ${qTex} = ${h2.toFixed(2)}\\text{ m} \\\\
+                  h_3 &= h_2 \\cdot q = ${h3.toFixed(2)}\\text{ m}
+                \\end{aligned}`, true)}
+                <p>Vậy ${tex('(h_n)')} lập thành một <strong>cấp số nhân lùi vô hạn</strong> (${tex(`|q| = ${sim.q.toFixed(2)} < 1`)}) có công thức tổng quát:</p>
+                ${tex(`h_n = h_1 \\cdot q^{n-1} = ${sim.h0} \\cdot \\left(${qTex}\\right)^n \\;\\text{(m)}`, true)}
+              </div>
+
+              <!-- Step 2 -->
+              <div class="rounded-xl bg-slate-900/85 border border-slate-800 p-4 space-y-2">
+                <div class="flex items-center gap-2">
+                  <span class="step-badge bg-amber-500/20 text-amber-300 border border-amber-500/40">2</span>
+                  <h4 class="font-bold text-amber-300">Phân tích quỹ đạo &amp; Tính tổng quãng đường ${tex('S_\\infty')}</h4>
+                </div>
+                <p>Lần rơi đầu tiên quả bóng chỉ đi xuống 1 lượt (${tex('h_0')}). Kể từ lần nảy thứ nhất, mỗi nhịp bóng vừa <strong>đi lên ${tex('h_n')}</strong> vừa <strong>rơi xuống ${tex('h_n')}</strong>:</p>
+                ${tex(`S_\\infty = h_0 + 2(h_1 + h_2 + h_3 + \\cdots) = h_0 + 2\\sum_{n=1}^{\\infty} h_n`, true)}
+                <p>Áp dụng công thức tổng cấp số nhân lùi vô hạn ${tex('\\sum_{n=1}^{\\infty} h_n = \\dfrac{h_1}{1-q}')}:</p>
+                ${tex(`S_\\infty = ${sim.h0} + 2 \\cdot \\dfrac{${h1.toFixed(2)}}{1 - ${sim.q.toFixed(2)}} = ${sim.h0} + 2 \\cdot ${geomSum.toFixed(2)} = \\boxed{${sInf.toFixed(2)}\\text{ m}}`, true)}
+              </div>
+
+              <!-- Step 3 -->
+              <div class="rounded-xl bg-slate-900/85 border border-amber-500/30 p-4 space-y-2">
+                <div class="flex items-center gap-2">
+                  <span class="step-badge bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">3</span>
+                  <h4 class="font-bold text-emerald-300">Công thức tính nhanh &amp; So sánh bẫy trắc nghiệm</h4>
+                </div>
+                <p>Rút gọn biểu thức ở Bước 2, ta có công thức giải nhanh chuẩn thi trắc nghiệm:</p>
+                ${tex(`S_\\infty = h_0 \\cdot \\dfrac{1 + q}{1 - q} = ${sim.h0} \\cdot \\dfrac{1 + ${sim.q.toFixed(2)}}{1 - ${sim.q.toFixed(2)}} = \\boxed{${sInf.toFixed(2)}\\text{ m}}`, true)}
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                  <div class="rounded-lg bg-emerald-950/50 border border-emerald-500/30 p-2.5">
+                    <div class="text-[11px] text-emerald-300 font-bold">✅ Đáp án đúng (nhân 2)</div>
+                    <div class="text-sm font-extrabold text-white mt-0.5">${sInf.toFixed(2)} m</div>
+                  </div>
+                  <div class="rounded-lg bg-rose-950/40 border border-rose-500/30 p-2.5">
+                    <div class="text-[11px] text-rose-300 font-bold">❌ Bẫy quên nhân 2</div>
+                    <div class="text-sm font-extrabold text-rose-200 mt-0.5">${wrongNoDouble.toFixed(2)} m</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Step 4 -->
+              <div class="rounded-xl bg-slate-900/85 border border-slate-800 p-4 space-y-2">
+                <div class="flex items-center gap-2">
+                  <span class="step-badge bg-purple-500/20 text-purple-300 border border-purple-500/40">4</span>
+                  <h4 class="font-bold text-purple-300">Mở rộng Vật Lý — Tổng thời gian dừng hẳn ${tex('T_\\infty')}</h4>
+                </div>
+                <p>Từ ${tex('h = \\dfrac{1}{2}gt^2 \\Rightarrow t = \\sqrt{\\dfrac{2h}{g}}')}, thời gian rơi lần đầu là ${tex(`t_0 = \\sqrt{\\dfrac{2\\cdot ${sim.h0}}{${sim.g}}} \\approx ${t0Val.toFixed(2)}\\text{ s}`)}. Các nhịp sau lập cấp số nhân với công bội ${tex(`\\sqrt{q} \\approx ${sqrtQ.toFixed(3)}`)}:</p>
+                ${tex(`T_\\infty = t_0 + 2\\sum_{n=1}^{\\infty} t_0(\\sqrt{q})^n = t_0 \\cdot \\dfrac{1 + \\sqrt{q}}{1 - \\sqrt{q}}`, true)}
+                ${tex(`T_\\infty \\approx ${t0Val.toFixed(2)} \\cdot \\dfrac{1 + ${sqrtQ.toFixed(3)}}{1 - ${sqrtQ.toFixed(3)}} \\approx \\boxed{${tInf.toFixed(2)}\\text{ s}}`, true)}
+              </div>
+            </div>
+          `;
+        }
+
+        if (mathChart) {
+          mathChart.data.labels = labels;
+          mathChart.data.datasets[0].data = heights;
+          mathChart.data.datasets[1].data = cumDists;
+          mathChart.data.datasets[2].data = labels.map(() => Number(sInf.toFixed(2)));
+          mathChart.update('none');
+        }
+      }
+
+      function initMathChart() {
+        const ctx = document.getElementById('mathChart').getContext('2d');
+        mathChart = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: [],
+            datasets: [
+              {
+                type: 'bar',
+                label: 'Độ cao đỉnh hₙ (m)',
+                data: [],
+                backgroundColor: 'rgba(56, 189, 248, 0.72)',
+                borderColor: '#38bdf8',
+                borderWidth: 1,
+                borderRadius: 6,
+                yAxisID: 'y'
+              },
+              {
+                type: 'line',
+                label: 'Quãng đường tích lũy Sₙ (m)',
+                data: [],
+                borderColor: '#fbbf24',
+                backgroundColor: 'rgba(251, 191, 36, 0.15)',
+                borderWidth: 2.5,
+                pointRadius: 3,
+                tension: 0.25,
+                yAxisID: 'y1'
+              },
+              {
+                type: 'line',
+                label: 'Giới hạn S∞ (m)',
+                data: [],
+                borderColor: '#34d399',
+                borderWidth: 1.5,
+                borderDash: [6, 4],
+                pointRadius: 0,
+                yAxisID: 'y1'
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: {
+                labels: { color: '#cbd5e1', font: { size: 11, family: 'Inter' } }
+              }
+            },
+            scales: {
+              x: {
+                ticks: { color: '#94a3b8', font: { size: 11 } },
+                grid: { color: 'rgba(148, 163, 184, 0.08)' }
+              },
+              y: {
+                type: 'linear',
+                position: 'left',
+                title: { display: true, text: 'Độ cao hₙ (m)', color: '#38bdf8', font: { size: 11 } },
+                ticks: { color: '#94a3b8', font: { size: 11 } },
+                grid: { color: 'rgba(148, 163, 184, 0.08)' }
+              },
+              y1: {
+                type: 'linear',
+                position: 'right',
+                title: { display: true, text: 'Quãng đường Sₙ (m)', color: '#fbbf24', font: { size: 11 } },
+                ticks: { color: '#94a3b8', font: { size: 11 } },
+                grid: { drawOnChartArea: false }
+              }
+            }
+          }
+        });
+      }
+
+      function resetSim() {
+        if (sim.rafId) {
+          cancelAnimationFrame(sim.rafId);
+          sim.rafId = null;
+        }
+        sim.running = false;
+        sim.finished = false;
+        sim.y = sim.h0;
+        sim.vy = 0;
+        sim.t = 0;
+        sim.bounces = 0;
+        sim.dist = 0;
+        sim.squash = 0;
+        sim.trail = [{ t: 0, h: sim.h0 }];
+        sim.peaks = [{ n: 0, h: sim.h0, t: 0 }];
+        simPlayBtn.textContent = '▶ Thả bóng';
+        updateLiveReadouts();
+        drawSim();
+      }
+
+      function updateLiveReadouts() {
+        liveBounceCount.textContent = String(sim.bounces);
+        liveHeight.textContent = `${Math.max(0, sim.y).toFixed(2)} m`;
+        liveDist.textContent = `${sim.dist.toFixed(2)} m`;
+      }
+
+      function resizeSimCanvas() {
+        const rect = simCanvasWrap.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        simCanvas.width = Math.max(300, Math.floor(rect.width * dpr));
+        simCanvas.height = Math.max(260, Math.floor(rect.height * dpr));
+        simCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function stepSim(dt) {
+        const subSteps = 6;
+        const subDt = (dt * sim.speed) / subSteps;
+        const { tInf } = computeSimTheory();
+
+        for (let i = 0; i < subSteps; i++) {
+          if (sim.finished) break;
+          const prevY = sim.y;
+          const prevVy = sim.vy;
+          sim.vy -= sim.g * subDt;
+          sim.y += sim.vy * subDt;
+          sim.t += subDt;
+          sim.dist += Math.abs(sim.y - prevY);
+
+          // Detect peak (vy crosses from positive to <= 0)
+          if (prevVy > 0 && sim.vy <= 0 && sim.bounces > 0) {
+            const expectedPeak = sim.h0 * Math.pow(sim.q, sim.bounces);
+            sim.peaks.push({ n: sim.bounces, h: expectedPeak, t: sim.t });
+          }
+
+          // Floor collision
+          if (sim.y <= 0) {
+            sim.y = 0;
+            sim.bounces += 1;
+            const nextPeakH = sim.h0 * Math.pow(sim.q, sim.bounces);
+            sim.squash = 1.0;
+
+            if (nextPeakH < sim.h0 * 0.0025 || sim.bounces >= 28 || sim.t >= tInf * 0.995) {
+              sim.vy = 0;
+              sim.finished = true;
+              sim.running = false;
+              simPlayBtn.textContent = '▶ Thả lại';
+              break;
+            } else {
+              // Exact velocity for geometric height h_n = h_0 * q^n: v = sqrt(2 * g * h_n)
+              sim.vy = Math.sqrt(2 * sim.g * nextPeakH);
+              playSimBounceSound(sim.bounces);
+            }
+          }
+        }
+
+        if (sim.squash > 0) {
+          sim.squash = Math.max(0, sim.squash - dt * 5.5);
+        }
+
+        sim.trail.push({ t: sim.t, h: Math.max(0, sim.y) });
+        if (sim.trail.length > 1200) sim.trail.shift();
+        updateLiveReadouts();
+      }
+
+      function drawSim() {
+        const w = simCanvasWrap.clientWidth || 600;
+        const h = simCanvasWrap.clientHeight || 380;
+        const ctx = simCtx;
+
+        // Background gradient
+        const bg = ctx.createLinearGradient(0, 0, 0, h);
+        bg.addColorStop(0, '#0f172a');
+        bg.addColorStop(1, '#020617');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        const padLeft = 58;
+        const padRight = 24;
+        const padTop = 36;
+        const padBottom = 38;
+        const plotW = w - padLeft - padRight;
+        const plotH = h - padTop - padBottom;
+        const floorY = h - padBottom;
+
+        // Grid lines & vertical height ruler
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '11px Inter, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+
+        const gridSteps = 4;
+        for (let i = 0; i <= gridSteps; i++) {
+          const frac = i / gridSteps;
+          const yPos = floorY - frac * plotH;
+          const hVal = sim.h0 * frac;
+          ctx.beginPath();
+          ctx.moveTo(padLeft, yPos);
+          ctx.lineTo(w - padRight, yPos);
+          ctx.stroke();
+          ctx.fillText(`${hVal.toFixed(sim.h0 < 5 ? 1 : 0)}m`, padLeft - 8, yPos);
+        }
+
+        // Theoretical horizontal dashed lines for h1, h2, h3
+        for (let n = 1; n <= 3; n++) {
+          const hn = sim.h0 * Math.pow(sim.q, n);
+          const yPos = floorY - (hn / sim.h0) * plotH;
+          if (yPos < floorY - 12) {
+            ctx.save();
+            ctx.setLineDash([4, 4]);
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
+            ctx.beginPath();
+            ctx.moveTo(padLeft, yPos);
+            ctx.lineTo(w - padRight, yPos);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        // Floor line
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(padLeft - 6, floorY);
+        ctx.lineTo(w - padRight, floorY);
+        ctx.stroke();
+        ctx.lineWidth = 1;
+
+        // X-axis mapping: map t from 0..tInf to padLeft+16 .. w-padRight-10
+        const { tInf } = computeSimTheory();
+        const maxT = Math.max(tInf, 0.5);
+        const startX = padLeft + 18;
+        const usableW = Math.max(80, plotW - 28);
+        const mapX = (t) => startX + Math.min(1, t / maxT) * usableW;
+        const mapY = (heightVal) => floorY - (Math.max(0, heightVal) / sim.h0) * plotH;
+
+        // Draw faint theoretical parabolic preview curve so canvas is informative before drop
+        ctx.save();
+        ctx.setLineDash([4, 5]);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        const tFall0 = Math.sqrt((2 * sim.h0) / sim.g);
+        const samples = 24;
+        for (let k = 0; k <= samples; k++) {
+          const tk = (k / samples) * tFall0;
+          const hk = Math.max(0, sim.h0 - 0.5 * sim.g * tk * tk);
+          if (k === 0) ctx.moveTo(mapX(tk), mapY(hk));
+          else ctx.lineTo(mapX(tk), mapY(hk));
+        }
+        let tCursor = tFall0;
+        for (let n = 1; n <= 12; n++) {
+          const hn = sim.h0 * Math.pow(sim.q, n);
+          const tHalf = Math.sqrt((2 * hn) / sim.g);
+          const tSeg = 2 * tHalf;
+          if (tCursor >= maxT) break;
+          for (let k = 1; k <= 18; k++) {
+            const localT = (k / 18) * tSeg;
+            const dtPeak = localT - tHalf;
+            const hk = Math.max(0, hn - 0.5 * sim.g * dtPeak * dtPeak);
+            ctx.lineTo(mapX(tCursor + localT), mapY(hk));
+          }
+          tCursor += tSeg;
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // Draw parabolic trajectory trail
+        if (sim.trail.length > 1) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(mapX(sim.trail[0].t), mapY(sim.trail[0].h));
+          for (let i = 1; i < sim.trail.length; i++) {
+            ctx.lineTo(mapX(sim.trail[i].t), mapY(sim.trail[i].h));
+          }
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.9)';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Draw peak markers (h0, h1, h2...)
+        sim.peaks.forEach((pk) => {
+          if (pk.n > 6) return;
+          const px = mapX(pk.t);
+          const py = mapY(pk.h);
+          ctx.fillStyle = '#fbbf24';
+          ctx.beginPath();
+          ctx.arc(px, py, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (py < floorY - 18) {
+            ctx.fillStyle = '#fde68a';
+            ctx.font = '600 10px Inter, sans-serif';
+            if (pk.n === 0) {
+              ctx.textAlign = 'left';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(`h0=${pk.h.toFixed(1)}m`, px + 18, py - 10);
+            } else {
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'bottom';
+              ctx.fillText(`h${pk.n}=${pk.h.toFixed(1)}m`, px, py - 8);
+            }
+          }
+        });
+
+        // Draw Ball with squash & stretch
+        const ballX = mapX(sim.t);
+        const r = 12;
+        const ballY = Math.min(floorY - r * (1 - sim.squash * 0.3), mapY(sim.y) - r);
+
+        // Floor shadow
+        const shadowScale = Math.max(0.25, 1 - (sim.y / sim.h0) * 0.75);
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.25)';
+        ctx.beginPath();
+        ctx.ellipse(ballX, floorY + 2, r * 1.15 * shadowScale, 3.5 * shadowScale, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(ballX, ballY);
+        const scaleX = 1 + sim.squash * 0.32;
+        const scaleY = 1 - sim.squash * 0.28;
+        ctx.scale(scaleX, scaleY);
+
+        const grad = ctx.createRadialGradient(-4, -4, 2, 0, 0, r);
+        grad.addColorStop(0, '#fef08a');
+        grad.addColorStop(0.45, '#f97316');
+        grad.addColorStop(1, '#dc2626');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        ctx.restore();
+
+        // Bottom time axis caption
+        ctx.fillStyle = '#64748b';
+        ctx.font = '11px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(`Trục thời gian t (0 → T∞ ≈ ${tInf.toFixed(2)} s)`, padLeft + plotW / 2, floorY + 12);
+      }
+
+      function simLoop(timestamp) {
+        if (!sim.running) return;
+        if (!sim.lastFrameTime) sim.lastFrameTime = timestamp;
+        const dt = Math.min(0.05, (timestamp - sim.lastFrameTime) / 1000);
+        sim.lastFrameTime = timestamp;
+
+        stepSim(dt);
+        drawSim();
+
+        if (sim.running) {
+          sim.rafId = requestAnimationFrame(simLoop);
+        }
+      }
+
+      function toggleSimPlay() {
+        ensureAudio();
+        if (sim.finished) {
+          resetSim();
+        }
+        sim.running = !sim.running;
+        if (sim.running) {
+          simPlayBtn.textContent = '⏸ Tạm dừng';
+          sim.lastFrameTime = 0;
+          sim.rafId = requestAnimationFrame(simLoop);
+        } else {
+          simPlayBtn.textContent = '▶ Tiếp tục';
+          if (sim.rafId) {
+            cancelAnimationFrame(sim.rafId);
+            sim.rafId = null;
+          }
+        }
+      }
+
+      simPlayBtn.addEventListener('click', toggleSimPlay);
+      simResetBtn.addEventListener('click', resetSim);
+
+      inputH0.addEventListener('input', () => {
+        sim.h0 = parseFloat(inputH0.value);
+        updateMathOutputs();
+        resetSim();
+      });
+
+      inputQ.addEventListener('input', () => {
+        sim.q = parseFloat(inputQ.value);
+        updateMathOutputs();
+        resetSim();
+      });
+
+      selectG.addEventListener('change', () => {
+        sim.g = parseFloat(selectG.value);
+        updateMathOutputs();
+        resetSim();
+      });
+
+      selectSpeed.addEventListener('change', () => {
+        sim.speed = parseFloat(selectSpeed.value);
+      });
+
+      // Presets
+      const presets = {
+        cd: { h0: 100, q: 0.25, g: 9.81 },
+        ctst: { h0: 1.2, q: 0.50, g: 9.81 },
+        ck1: { h0: 50, q: 0.50, g: 10 },
+        hk1: { h0: 16, q: 0.75, g: 9.81 }
+      };
+
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const p = presets[btn.dataset.preset];
+          if (!p) return;
+          sim.h0 = p.h0;
+          sim.q = p.q;
+          sim.g = p.g;
+          inputH0.value = String(p.h0);
+          inputQ.value = String(p.q);
+          selectG.value = String(p.g);
+          updateMathOutputs();
+          resetSim();
+          toggleSimPlay();
+        });
+      });
+
+      // =========================================================
+      // PART 2: PLAYER BOUNCING UP ARCADE GAME
+      // =========================================================
+      const gameCanvas = document.getElementById('gameCanvas');
+      const gameCtx = gameCanvas.getContext('2d');
+      const gameCanvasWrap = document.getElementById('gameCanvasWrap');
+
+      const gameScoreEl = document.getElementById('gameScore');
+      const gameHeightEl = document.getElementById('gameHeight');
+      const gameBestEl = document.getElementById('gameBest');
+      const finalScoreEl = document.getElementById('finalScore');
+      const finalHeightEl = document.getElementById('finalHeight');
+
+      const gameStartOverlay = document.getElementById('gameStartOverlay');
+      const gamePauseOverlay = document.getElementById('gamePauseOverlay');
+      const gameOverOverlay = document.getElementById('gameOverOverlay');
+
+      const gameStartBtn = document.getElementById('gameStartBtn');
+      const gamePauseBtn = document.getElementById('gamePauseBtn');
+      const gameResumeBtn = document.getElementById('gameResumeBtn');
+      const gameRestartBtn = document.getElementById('gameRestartBtn');
+      const gameRetryBtn = document.getElementById('gameRetryBtn');
+      const touchLeftBtn = document.getElementById('touchLeftBtn');
+      const touchRightBtn = document.getElementById('touchRightBtn');
+
+      const BEST_SCORE_KEY = 'bouncing_math_game_best_v1';
+      let savedBest = 0;
+      try {
+        savedBest = parseInt(localStorage.getItem(BEST_SCORE_KEY) || '0', 10) || 0;
+      } catch (e) {
+        savedBest = 0;
+      }
+      gameBestEl.textContent = String(savedBest);
+
+      const difficultyConfigs = {
+        easy:   { gravity: 1180, jumpVy: -640, gapMin: 56, gapMax: 84, moveChance: 0.14, breakChance: 0.08, springChance: 0.16, platW: 84 },
+        normal: { gravity: 1320, jumpVy: -660, gapMin: 64, gapMax: 102, moveChance: 0.24, breakChance: 0.16, springChance: 0.13, platW: 72 },
+        hard:   { gravity: 1480, jumpVy: -685, gapMin: 76, gapMax: 118, moveChance: 0.34, breakChance: 0.24, springChance: 0.10, platW: 62 }
+      };
+
+      const gameState = {
+        status: 'idle', // idle | playing | paused | gameover
+        difficulty: 'normal',
+        width: 480,
+        height: 540,
+        cameraY: 0,
+        maxHeightM: 0,
+        bonusScore: 0,
+        score: 0,
+        best: savedBest,
+        rafId: null,
+        lastTime: 0,
+        keys: { left: false, right: false },
+        pointerTargetX: null,
+        ball: {
+          x: 240,
+          y: 440,
+          vx: 0,
+          vy: 0,
+          r: 14,
+          squash: 0,
+          boostTimer: 0,
+          trail: []
+        },
+        platforms: [],
+        stars: [],
+        particles: [],
+        bgStars: []
+      };
+
+      function initBgStars() {
+        gameState.bgStars = [];
+        for (let i = 0; i < 45; i++) {
+          gameState.bgStars.push({
+            x: Math.random(),
+            y: Math.random(),
+            size: 1 + Math.random() * 2,
+            alpha: 0.2 + Math.random() * 0.55
+          });
+        }
+      }
+
+      function resizeGameCanvas() {
+        const rect = gameCanvasWrap.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(280, Math.floor(rect.width));
+        const h = Math.max(400, Math.floor(rect.height));
+        gameCanvas.width = Math.floor(w * dpr);
+        gameCanvas.height = Math.floor(h * dpr);
+        gameCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        gameState.width = w;
+        gameState.height = h;
+      }
+
+      function spawnPlatform(y, forceSolid = false) {
+        const cfg = difficultyConfigs[gameState.difficulty];
+        const heightFactor = Math.min(1, gameState.maxHeightM / 600);
+        const w = Math.max(48, cfg.platW - heightFactor * 12);
+        const x = 14 + Math.random() * Math.max(20, gameState.width - w - 28);
+
+        let type = 'solid';
+        if (!forceSolid) {
+          const r = Math.random();
+          if (r < cfg.springChance) type = 'spring';
+          else if (r < cfg.springChance + cfg.breakChance + heightFactor * 0.08) type = 'break';
+          else if (r < cfg.springChance + cfg.breakChance + cfg.moveChance + heightFactor * 0.14) type = 'moving';
+        }
+
+        const plat = {
+          x,
+          y,
+          w,
+          h: 13,
+          type,
+          vx: type === 'moving' ? (Math.random() < 0.5 ? -1 : 1) * (65 + Math.random() * 65 + heightFactor * 55) : 0,
+          broken: false,
+          fallVy: 0
+        };
+        gameState.platforms.push(plat);
+
+        // Chance to spawn collectible star or boost above platform
+        if (!forceSolid && Math.random() < 0.24) {
+          const isBoost = Math.random() < 0.12;
+          gameState.stars.push({
+            x: x + w / 2,
+            y: y - 24,
+            r: isBoost ? 11 : 9,
+            kind: isBoost ? 'boost' : 'star',
+            collected: false,
+            bob: Math.random() * Math.PI * 2
+          });
+        }
+      }
+
+      function resetGameWorld() {
+        const w = gameState.width;
+        const h = gameState.height;
+        const cfg = difficultyConfigs[gameState.difficulty];
+
+        gameState.cameraY = 0;
+        gameState.maxHeightM = 0;
+        gameState.bonusScore = 0;
+        gameState.score = 0;
+        gameState.platforms = [];
+        gameState.stars = [];
+        gameState.particles = [];
+
+        // Base wide platform right under the player
+        gameState.platforms.push({
+          x: w / 2 - 65,
+          y: h - 55,
+          w: 130,
+          h: 14,
+          type: 'solid',
+          vx: 0,
+          broken: false,
+          fallVy: 0
+        });
+
+        let currY = h - 55;
+        while (currY > -h * 0.5) {
+          const gap = cfg.gapMin + Math.random() * (cfg.gapMax - cfg.gapMin);
+          currY -= gap;
+          spawnPlatform(currY, currY > h - 180);
+        }
+
+        gameState.ball = {
+          x: w / 2,
+          y: h - 90,
+          vx: 0,
+          vy: cfg.jumpVy * 0.9,
+          r: 14,
+          squash: 0,
+          boostTimer: 0,
+          trail: []
+        };
+
+        updateGameHUD();
+      }
+
+      function updateGameHUD() {
+        gameScoreEl.textContent = String(gameState.score);
+        gameHeightEl.textContent = `${gameState.maxHeightM} m`;
+        gameBestEl.textContent = String(gameState.best);
+      }
+
+      function emitParticles(x, y, color, count = 10) {
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 40 + Math.random() * 140;
+          gameState.particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            life: 0.45 + Math.random() * 0.25,
+            maxLife: 0.7,
+            color,
+            size: 2.5 + Math.random() * 3
+          });
+        }
+      }
+
+      function startGame() {
+        ensureAudio();
+        if (gameState.rafId) {
+          cancelAnimationFrame(gameState.rafId);
+          gameState.rafId = null;
+        }
+        resizeGameCanvas();
+        resetGameWorld();
+        gameState.status = 'playing';
+        gameStartOverlay.classList.add('hidden');
+        gamePauseOverlay.classList.add('hidden');
+        gameOverOverlay.classList.add('hidden');
+        gameState.lastTime = 0;
+        gameState.rafId = requestAnimationFrame(gameLoop);
+      }
+
+      function pauseGame() {
+        if (gameState.status !== 'playing') return;
+        gameState.status = 'paused';
+        if (gameState.rafId) {
+          cancelAnimationFrame(gameState.rafId);
+          gameState.rafId = null;
+        }
+        gamePauseOverlay.classList.remove('hidden');
+      }
+
+      function resumeGame() {
+        if (gameState.status !== 'paused') return;
+        gameState.status = 'playing';
+        gamePauseOverlay.classList.add('hidden');
+        gameState.lastTime = 0;
+        gameState.rafId = requestAnimationFrame(gameLoop);
+      }
+
+      function triggerGameOver() {
+        gameState.status = 'gameover';
+        if (gameState.rafId) {
+          cancelAnimationFrame(gameState.rafId);
+          gameState.rafId = null;
+        }
+        playGameOverSound();
+        if (gameState.score > gameState.best) {
+          gameState.best = gameState.score;
+          try {
+            localStorage.setItem(BEST_SCORE_KEY, String(gameState.best));
+          } catch (e) {}
+        }
+        updateGameHUD();
+        finalScoreEl.textContent = String(gameState.score);
+        finalHeightEl.textContent = `${gameState.maxHeightM} m`;
+        gameOverOverlay.classList.remove('hidden');
+      }
+
+      function stepGame(dt) {
+        const cfg = difficultyConfigs[gameState.difficulty];
+        const ball = gameState.ball;
+        const w = gameState.width;
+        const h = gameState.height;
+
+        // Horizontal movement
+        const moveAccel = 1900;
+        const maxVx = 360;
+        if (gameState.keys.left && !gameState.keys.right) {
+          ball.vx = Math.max(-maxVx, ball.vx - moveAccel * dt);
+        } else if (gameState.keys.right && !gameState.keys.left) {
+          ball.vx = Math.min(maxVx, ball.vx + moveAccel * dt);
+        } else if (gameState.pointerTargetX !== null) {
+          const dx = gameState.pointerTargetX - ball.x;
+          ball.vx = Math.max(-maxVx, Math.min(maxVx, dx * 7.5));
+        } else {
+          ball.vx *= Math.pow(0.002, dt);
+        }
+
+        ball.x += ball.vx * dt;
+
+        // Screen wrap horizontally
+        if (ball.x < -ball.r) ball.x = w + ball.r;
+        if (ball.x > w + ball.r) ball.x = -ball.r;
+
+        // Rocket boost state
+        if (ball.boostTimer > 0) {
+          ball.boostTimer -= dt;
+          ball.vy = cfg.jumpVy * 1.35;
+          if (Math.random() < 0.65) {
+            emitParticles(ball.x, ball.y + ball.r, '#38bdf8', 2);
+          }
+        } else {
+          ball.vy += cfg.gravity * dt;
+        }
+
+        const prevY = ball.y;
+        ball.y += ball.vy * dt;
+
+        // Squash decay
+        if (ball.squash > 0) {
+          ball.squash = Math.max(0, ball.squash - dt * 6);
+        }
+
+        // Ball trail
+        ball.trail.push({ x: ball.x, y: ball.y });
+        if (ball.trail.length > 12) ball.trail.shift();
+
+        // Update platforms
+        for (let i = 0; i < gameState.platforms.length; i++) {
+          const p = gameState.platforms[i];
+          if (p.type === 'moving' && !p.broken) {
+            p.x += p.vx * dt;
+            if (p.x < 10) { p.x = 10; p.vx *= -1; }
+            if (p.x + p.w > w - 10) { p.x = w - 10 - p.w; p.vx *= -1; }
+          }
+          if (p.broken) {
+            p.fallVy += 900 * dt;
+            p.y += p.fallVy * dt;
+          }
+        }
+
+        // Platform collision (only when falling downward)
+        if (ball.vy > 0 && ball.boostTimer <= 0) {
+          for (let i = 0; i < gameState.platforms.length; i++) {
+            const p = gameState.platforms[i];
+            if (p.broken) continue;
+            const prevBottom = prevY + ball.r;
+            const currBottom = ball.y + ball.r;
+            if (
+              prevBottom <= p.y + 8 &&
+              currBottom >= p.y &&
+              ball.x + ball.r * 0.7 >= p.x &&
+              ball.x - ball.r * 0.7 <= p.x + p.w
+            ) {
+              ball.y = p.y - ball.r;
+              ball.squash = 1.0;
+
+              if (p.type === 'spring') {
+                ball.vy = cfg.jumpVy * 1.72;
+                playGameBounceSound(true);
+                emitParticles(ball.x, p.y, '#fbbf24', 14);
+              } else if (p.type === 'break') {
+                ball.vy = cfg.jumpVy * 0.96;
+                p.broken = true;
+                playBreakSound();
+                emitParticles(p.x + p.w / 2, p.y, '#fb7185', 12);
+              } else {
+                ball.vy = cfg.jumpVy;
+                playGameBounceSound(false);
+                emitParticles(ball.x, p.y, p.type === 'moving' ? '#38bdf8' : '#34d399', 6);
+              }
+              break;
+            }
+          }
+        }
+
+        // Collectibles
+        for (let i = 0; i < gameState.stars.length; i++) {
+          const st = gameState.stars[i];
+          if (st.collected) continue;
+          st.bob += dt * 4;
+          const dx = ball.x - st.x;
+          const dy = ball.y - st.y;
+          if (dx * dx + dy * dy <= (ball.r + st.r + 4) * (ball.r + st.r + 4)) {
+            st.collected = true;
+            if (st.kind === 'boost') {
+              ball.boostTimer = 1.15;
+              gameState.bonusScore += 100;
+              playGameBounceSound(true);
+              emitParticles(st.x, st.y, '#38bdf8', 18);
+            } else {
+              gameState.bonusScore += 50;
+              playStarSound();
+              emitParticles(st.x, st.y, '#fde047', 12);
+            }
+          }
+        }
+
+        // Camera follows ball upward
+        const targetCamY = ball.y - h * 0.42;
+        if (targetCamY < gameState.cameraY) {
+          gameState.cameraY = targetCamY;
+        }
+
+        // Height & score
+        const currentM = Math.max(0, Math.floor((h - 90 - ball.y) / 14));
+        if (currentM > gameState.maxHeightM) {
+          gameState.maxHeightM = currentM;
+        }
+        gameState.score = gameState.maxHeightM * 5 + gameState.bonusScore;
+        if (gameState.score > gameState.best) {
+          gameState.best = gameState.score;
+        }
+        updateGameHUD();
+
+        // Spawn new platforms above camera
+        let highestY = Infinity;
+        for (let i = 0; i < gameState.platforms.length; i++) {
+          if (!gameState.platforms[i].broken && gameState.platforms[i].y < highestY) {
+            highestY = gameState.platforms[i].y;
+          }
+        }
+        while (highestY > gameState.cameraY - 120) {
+          const gap = cfg.gapMin + Math.random() * (cfg.gapMax - cfg.gapMin);
+          highestY -= gap;
+          spawnPlatform(highestY, false);
+        }
+
+        // Cleanup below screen
+        const cutoffY = gameState.cameraY + h + 80;
+        gameState.platforms = gameState.platforms.filter((p) => p.y < cutoffY);
+        gameState.stars = gameState.stars.filter((s) => !s.collected && s.y < cutoffY);
+
+        // Update particles
+        for (let i = gameState.particles.length - 1; i >= 0; i--) {
+          const pt = gameState.particles[i];
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          pt.vy += 260 * dt;
+          pt.life -= dt;
+          if (pt.life <= 0) gameState.particles.splice(i, 1);
+        }
+
+        // Check fall off bottom
+        if (ball.y - ball.r > gameState.cameraY + h + 25) {
+          triggerGameOver();
+        }
+      }
+
+      function drawGame() {
+        const w = gameState.width;
+        const h = gameState.height;
+        const ctx = gameCtx;
+        const camY = gameState.cameraY;
+
+        // Sky gradient shifts slightly as you climb
+        const climbTint = Math.min(1, gameState.maxHeightM / 450);
+        const bg = ctx.createLinearGradient(0, 0, 0, h);
+        bg.addColorStop(0, climbTint > 0.5 ? '#090d24' : '#0f172a');
+        bg.addColorStop(1, '#020617');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        // Parallax background stars
+        gameState.bgStars.forEach((s) => {
+          const sx = s.x * w;
+          const sy = ((s.y * h - camY * 0.15) % h + h) % h;
+          ctx.fillStyle = `rgba(186, 230, 253, ${s.alpha})`;
+          ctx.beginPath();
+          ctx.arc(sx, sy, s.size, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Subtle altitude markers every 50m
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.35)';
+        ctx.font = '600 10px Inter, sans-serif';
+        ctx.textAlign = 'right';
+        const minM = Math.max(50, Math.floor((h - 90 - (camY + h)) / 14 / 50) * 50);
+        const maxM = Math.ceil((h - 90 - camY) / 14 / 50) * 50;
+        for (let m = minM; m <= maxM; m += 50) {
+          const wy = h - 90 - m * 14;
+          const sy = wy - camY;
+          if (sy > 10 && sy < h - 10) {
+            ctx.beginPath();
+            ctx.moveTo(0, sy);
+            ctx.lineTo(w, sy);
+            ctx.stroke();
+            ctx.fillText(`${m} m`, w - 10, sy - 4);
+          }
+        }
+
+        // Draw platforms
+        gameState.platforms.forEach((p) => {
+          const sy = p.y - camY;
+          if (sy < -30 || sy > h + 30) return;
+
+          ctx.save();
+          if (p.broken) ctx.globalAlpha = 0.45;
+
+          let color = '#34d399';
+          let glow = 'rgba(52, 211, 153, 0.35)';
+          if (p.type === 'moving') { color = '#38bdf8'; glow = 'rgba(56, 189, 248, 0.35)'; }
+          if (p.type === 'spring') { color = '#fbbf24'; glow = 'rgba(251, 191, 36, 0.45)'; }
+          if (p.type === 'break') { color = '#fb7185'; glow = 'rgba(251, 113, 133, 0.3)'; }
+
+          ctx.shadowColor = glow;
+          ctx.shadowBlur = 10;
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.roundRect(p.x, sy, p.w, p.h, 6);
+          ctx.fill();
+          ctx.shadowBlur = 0;
+
+          // Spring coil icon on spring platforms
+          if (p.type === 'spring') {
+            ctx.fillStyle = '#fef08a';
+            ctx.fillRect(p.x + p.w / 2 - 10, sy - 5, 20, 5);
+          }
+          // Crack marks on breakable platforms
+          if (p.type === 'break') {
+            ctx.strokeStyle = '#881337';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(p.x + p.w * 0.45, sy + 2);
+            ctx.lineTo(p.x + p.w * 0.52, sy + p.h - 2);
+            ctx.stroke();
+          }
+          ctx.restore();
+        });
+
+        // Draw collectibles
+        gameState.stars.forEach((st) => {
+          if (st.collected) return;
+          const sy = st.y - camY + Math.sin(st.bob) * 4;
+          if (sy < -20 || sy > h + 20) return;
+
+          ctx.save();
+          ctx.translate(st.x, sy);
+          if (st.kind === 'boost') {
+            ctx.fillStyle = '#38bdf8';
+            ctx.shadowColor = '#38bdf8';
+            ctx.shadowBlur = 12;
+            ctx.beginPath();
+            ctx.arc(0, 0, st.r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 9px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('q×2', 0, 0.5);
+          } else {
+            ctx.fillStyle = '#fde047';
+            ctx.shadowColor = '#facc15';
+            ctx.shadowBlur = 10;
+            ctx.beginPath();
+            for (let k = 0; k < 5; k++) {
+              const a = (k * 4 * Math.PI) / 5 - Math.PI / 2;
+              const px = Math.cos(a) * st.r;
+              const py = Math.sin(a) * st.r;
+              if (k === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.restore();
+        });
+
+        // Draw particles
+        gameState.particles.forEach((pt) => {
+          const sy = pt.y - camY;
+          ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+          ctx.fillStyle = pt.color;
+          ctx.beginPath();
+          ctx.arc(pt.x, sy, pt.size, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+
+        // Draw ball trail
+        const ball = gameState.ball;
+        for (let i = 0; i < ball.trail.length; i++) {
+          const tr = ball.trail[i];
+          const alpha = (i / ball.trail.length) * 0.25;
+          const rad = ball.r * (0.4 + (i / ball.trail.length) * 0.5);
+          ctx.fillStyle = ball.boostTimer > 0
+            ? `rgba(56, 189, 248, ${alpha})`
+            : `rgba(251, 146, 60, ${alpha})`;
+          ctx.beginPath();
+          ctx.arc(tr.x, tr.y - camY, rad, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Draw player ball with squash & stretch
+        const bsy = ball.y - camY;
+        ctx.save();
+        ctx.translate(ball.x, bsy);
+        const sx = 1 + ball.squash * 0.3;
+        const syScale = 1 - ball.squash * 0.25;
+        ctx.scale(sx, syScale);
+
+        const bGrad = ctx.createRadialGradient(-4, -4, 2, 0, 0, ball.r);
+        if (ball.boostTimer > 0) {
+          bGrad.addColorStop(0, '#e0f2fe');
+          bGrad.addColorStop(0.5, '#38bdf8');
+          bGrad.addColorStop(1, '#2563eb');
+        } else {
+          bGrad.addColorStop(0, '#fef08a');
+          bGrad.addColorStop(0.5, '#fb923c');
+          bGrad.addColorStop(1, '#e11d48');
+        }
+        ctx.fillStyle = bGrad;
+        ctx.shadowColor = ball.boostTimer > 0 ? 'rgba(56, 189, 248, 0.7)' : 'rgba(251, 146, 60, 0.5)';
+        ctx.shadowBlur = 14;
+        ctx.beginPath();
+        ctx.arc(0, 0, ball.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        // Cute eyes facing movement direction
+        const eyeOff = Math.max(-3, Math.min(3, ball.vx * 0.01));
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(-4 + eyeOff, -2, 2.2, 0, Math.PI * 2);
+        ctx.arc(4 + eyeOff, -2, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function gameLoop(timestamp) {
+        if (gameState.status !== 'playing') return;
+        if (!gameState.lastTime) gameState.lastTime = timestamp;
+        const dt = Math.min(0.04, (timestamp - gameState.lastTime) / 1000);
+        gameState.lastTime = timestamp;
+
+        stepGame(dt);
+        drawGame();
+
+        if (gameState.status === 'playing') {
+          gameState.rafId = requestAnimationFrame(gameLoop);
+        }
+      }
+
+      // Game Buttons
+      gameStartBtn.addEventListener('click', startGame);
+      gameRestartBtn.addEventListener('click', startGame);
+      gameRetryBtn.addEventListener('click', startGame);
+      gameResumeBtn.addEventListener('click', resumeGame);
+      gamePauseBtn.addEventListener('click', () => {
+        if (gameState.status === 'playing') pauseGame();
+        else if (gameState.status === 'paused') resumeGame();
+      });
+
+      // Difficulty buttons
+      document.querySelectorAll('.diff-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          gameState.difficulty = btn.dataset.diff;
+          document.querySelectorAll('.diff-btn').forEach((b) => {
+            b.className = 'diff-btn py-2 rounded-xl text-xs font-semibold bg-slate-800 border border-slate-700 text-slate-300 hover:text-white transition';
+          });
+          btn.className = 'diff-btn py-2 rounded-xl text-xs font-semibold bg-sky-600 border border-sky-400 text-white transition';
+          if (gameState.status === 'playing' || gameState.status === 'paused') {
+            startGame();
+          }
+        });
+      });
+
+      // Keyboard controls
+      window.addEventListener('keydown', (e) => {
+        if (activeTab !== 'game') return;
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+          gameState.keys.left = true;
+          gameState.pointerTargetX = null;
+        }
+        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+          gameState.keys.right = true;
+          gameState.pointerTargetX = null;
+        }
+        if (e.key === 'p' || e.key === 'P') {
+          if (gameState.status === 'playing') pauseGame();
+          else if (gameState.status === 'paused') resumeGame();
+        }
+      });
+
+      window.addEventListener('keyup', (e) => {
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') gameState.keys.left = false;
+        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') gameState.keys.right = false;
+      });
+
+      // Touch hold buttons
+      function bindHoldBtn(el, side) {
+        const onStart = (ev) => {
+          ev.preventDefault();
+          gameState.keys[side] = true;
+          gameState.pointerTargetX = null;
+        };
+        const onEnd = () => { gameState.keys[side] = false; };
+        el.addEventListener('mousedown', onStart);
+        el.addEventListener('touchstart', onStart, { passive: false });
+        el.addEventListener('mouseup', onEnd);
+        el.addEventListener('mouseleave', onEnd);
+        el.addEventListener('touchend', onEnd);
+        el.addEventListener('touchcancel', onEnd);
+      }
+      bindHoldBtn(touchLeftBtn, 'left');
+      bindHoldBtn(touchRightBtn, 'right');
+
+      // Direct touch/pointer drag on game canvas
+      gameCanvas.addEventListener('pointerdown', (e) => {
+        if (gameState.status !== 'playing') return;
+        const rect = gameCanvas.getBoundingClientRect();
+        gameState.pointerTargetX = e.clientX - rect.left;
+      });
+      gameCanvas.addEventListener('pointermove', (e) => {
+        if (gameState.status !== 'playing' || e.buttons === 0 && e.pointerType === 'mouse') return;
+        const rect = gameCanvas.getBoundingClientRect();
+        gameState.pointerTargetX = e.clientX - rect.left;
+      });
+      gameCanvas.addEventListener('pointerup', () => {
+        gameState.pointerTargetX = null;
+      });
+
+      // =========================================================
+      // PART 2B: BUNGEE JUMPING SIMULATOR & DETAILED GUIDE
+      // =========================================================
+      const bungeeCanvas = document.getElementById('bungeeCanvas');
+      const bungeeCtx = bungeeCanvas.getContext('2d');
+      const bungeeCanvasWrap = document.getElementById('bungeeCanvasWrap');
+
+      const bungeeInputL = document.getElementById('bungeeInputL');
+      const bungeeInputQ = document.getElementById('bungeeInputQ');
+      const bungeeInputN = document.getElementById('bungeeInputN');
+      const bungeeSpeedSel = document.getElementById('bungeeSpeed');
+      const bungeeValL = document.getElementById('bungeeValL');
+      const bungeeValQ = document.getElementById('bungeeValQ');
+      const bungeeValN = document.getElementById('bungeeValN');
+      const bungeeResUp = document.getElementById('bungeeResUp');
+      const bungeeResTotal = document.getElementById('bungeeResTotal');
+      const bungeeResInf = document.getElementById('bungeeResInf');
+      const bungeeDetailedGuide = document.getElementById('bungeeDetailedGuide');
+      const bungeeTableBody = document.getElementById('bungeeTableBody');
+      const bungeePlayBtn = document.getElementById('bungeePlayBtn');
+      const bungeeResetBtn = document.getElementById('bungeeResetBtn');
+      const bungeeLivePull = document.getElementById('bungeeLivePull');
+      const bungeeLiveDepth = document.getElementById('bungeeLiveDepth');
+      const bungeeLiveDist = document.getElementById('bungeeLiveDist');
+
+      const bungee = {
+        L: 100,
+        q: 0.75,
+        N: 10,
+        speed: 1,
+        running: false,
+        finished: false,
+        phaseIdx: 0,       // 0: initial fall, 1: pull 1 up, 2: fall 1 down, ...
+        phaseProgress: 0,  // 0..1
+        currentDepth: 0,   // meters below bridge (0 = bridge, L = lowest point)
+        pullsCompleted: 0,
+        distTraveled: 0,
+        simTime: 0,
+        trail: [],         // { t, depth }
+        segments: [],      // precomputed legs: { type: 'fall'|'up', from, to, dur, pullNum }
+        totalDuration: 1,
+        rafId: null,
+        lastTime: 0
+      };
+
+      function playBungeeElasticSound(pullNum) {
+        const base = Math.min(620, 150 + pullNum * 32);
+        playTone(base, 0.16, 'sine', 0.14, base * 1.45);
+      }
+
+      function buildBungeeSegments() {
+        const segs = [];
+        const gEff = 18; // scaled visual tempo
+        // Leg 0: initial drop from 0 to L
+        const d0 = Math.max(0.7, Math.sqrt((2 * bungee.L) / gEff));
+        segs.push({ type: 'fall', from: 0, to: bungee.L, dur: d0, pullNum: 0 });
+
+        let totalDur = d0;
+        const maxCycles = Math.max(bungee.N, 10);
+        for (let k = 1; k <= maxCycles; k++) {
+          const uk = bungee.L * Math.pow(bungee.q, k);
+          const topDepth = bungee.L - uk;
+          const legDur = Math.max(0.22, Math.sqrt((2 * uk) / gEff) * 0.9);
+          segs.push({ type: 'up', from: bungee.L, to: topDepth, dur: legDur, pullNum: k, dist: uk });
+          segs.push({ type: 'fall', from: topDepth, to: bungee.L, dur: legDur, pullNum: k, dist: uk });
+          totalDur += 2 * legDur;
+        }
+        bungee.segments = segs;
+        bungee.totalDuration = totalDur;
+      }
+
+      function updateBungeeMath() {
+        const L = bungee.L;
+        const q = bungee.q;
+        const N = bungee.N;
+
+        bungeeValL.textContent = `${L} m`;
+        bungeeValQ.textContent = `${Math.round(q * 100)}% (${q.toFixed(2)})`;
+        bungeeValN.textContent = String(N);
+
+        const u1 = L * q;
+        const u2 = u1 * q;
+        const sUpN = u1 * (1 - Math.pow(q, N)) / (1 - q);
+        const sTotalN = L + 2 * sUpN;
+        const sInf = L * (1 + q) / (1 - q);
+        const wrongFallOnlyN = L * (1 - Math.pow(q, N)) / (1 - q);
+
+        bungeeResUp.textContent = `${sUpN.toFixed(2)} m`;
+        bungeeResTotal.textContent = `${sTotalN.toFixed(2)} m`;
+        bungeeResInf.textContent = `${sInf.toFixed(2)} m`;
+
+        // Table
+        let rows = `
+          <tr class="bg-emerald-950/30">
+            <td class="py-1.5 px-2.5 font-semibold text-emerald-300">Rơi đầu</td>
+            <td class="py-1.5 px-2.5 font-mono text-slate-400">—</td>
+            <td class="py-1.5 px-2.5 font-mono text-slate-400">0.00</td>
+            <td class="py-1.5 px-2.5 font-mono font-semibold text-amber-300">${L.toFixed(2)}</td>
+          </tr>
+        `;
+        let cumUp = 0;
+        let cumTotal = L;
+        for (let k = 1; k <= N; k++) {
+          const uk = L * Math.pow(q, k);
+          cumUp += uk;
+          cumTotal += 2 * uk;
+          rows += `
+            <tr class="hover:bg-slate-800/50">
+              <td class="py-1.5 px-2.5 font-semibold text-sky-300">Lần ${k}</td>
+              <td class="py-1.5 px-2.5 font-mono">${uk.toFixed(2)} m</td>
+              <td class="py-1.5 px-2.5 font-mono text-emerald-300">${cumUp.toFixed(2)}</td>
+              <td class="py-1.5 px-2.5 font-mono font-semibold text-amber-300">${cumTotal.toFixed(2)}</td>
+            </tr>
+          `;
+        }
+        bungeeTableBody.innerHTML = rows;
+
+        // Detailed step-by-step KaTeX guide
+        const qPowN = Math.pow(q, N);
+        const qTexB = qToLatex(q);
+        const u3 = u2 * q;
+
+        latestBungeeLatex = String.raw`\textbf{Đề bài:} Một người nhảy bungee từ cây cầu với dây đàn hồi dài $L = ` + L + String.raw`\text{ m}$. Sau mỗi lần rơi xuống, dây kéo người đó lên một quãng đường bằng ` + Math.round(q * 100) + String.raw`\% ($q = ` + q.toFixed(2) + String.raw`$) lần rơi trước và lại rơi xuống đúng bằng quãng đường vừa được kéo lên. Tính tổng quãng đường kéo lên và tổng quãng đường thực tế sau $N = ` + N + String.raw`$ lần kéo lên.
+
+\textbf{Lời giải:}
+1) Quãng đường kéo lên lần thứ $n$: $u_n = u_1 q^{n-1} = ` + u1.toFixed(2) + String.raw` \cdot (` + q.toFixed(2) + String.raw`)^{n-1} = ` + L + String.raw` \cdot (` + q.toFixed(2) + String.raw`)^n\text{ (m)}$.
+2) Tổng quãng đường chỉ tính ` + N + String.raw` lần kéo lên:
+$$S_{` + N + String.raw`,\text{lên}} = u_1 \cdot \dfrac{1 - q^{` + N + String.raw`}}{1 - q} = ` + u1.toFixed(2) + String.raw` \cdot \dfrac{1 - (` + q.toFixed(2) + String.raw`)^{` + N + String.raw`}}{1 - ` + q.toFixed(2) + String.raw`} \approx ` + sUpN.toFixed(2) + String.raw`\text{ m}.$$
+3) Tổng quãng đường cả rơi xuống và kéo lên sau ` + N + String.raw` nhịp:
+$$S_{\text{tổng}} = L + 2 S_{` + N + String.raw`,\text{lên}} = ` + L + String.raw` + 2 \cdot ` + sUpN.toFixed(2) + String.raw` \approx ` + sTotalN.toFixed(2) + String.raw`\text{ m}.$$
+4) Khi dừng hẳn ($n \to \infty$): $S_\infty = L \cdot \dfrac{1+q}{1-q} = ` + sInf.toFixed(2) + String.raw`\text{ m}$.`;
+
+        bungeeDetailedGuide.innerHTML = `
+          <!-- Auto-generated Bungee Exam Statement -->
+          <div class="rounded-xl bg-emerald-950/35 border border-emerald-700/40 p-3.5">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-400 mb-1">Đề bài tương ứng</div>
+            <p class="text-slate-100">
+              Một người chơi nhảy bungee từ cây cầu với sợi dây đàn hồi dài ${tex(`L = ${L}\\text{ m}`)}. Sau mỗi lần rơi xuống, nhờ độ đàn hồi của dây, người chơi được kéo lên một quãng đường bằng <strong>${Math.round(q * 100)}%</strong> (${tex(`q = ${qTexB}`)}) so với lần rơi ngay trước đó rồi lại rơi xuống đúng bằng quãng đường vừa được kéo lên. Tính quãng đường sau ${tex(`N = ${N}`)} lần kéo lên.
+            </p>
+          </div>
+
+          <!-- Step 1 -->
+          <div class="rounded-xl bg-slate-900/85 border border-slate-800 p-4 space-y-2">
+            <div class="flex items-center gap-2">
+              <span class="step-badge bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">1</span>
+              <h4 class="font-bold text-emerald-300">Thiết lập dãy cấp số nhân ${tex('(u_n)')}</h4>
+            </div>
+            <p>Gọi ${tex('u_n')} (${tex('n \\in \\mathbb{N}^*')}) là độ dài quãng đường người chơi được dây kéo lên ở lần thứ ${tex('n')}:</p>
+            ${tex(`\\begin{aligned}
+              u_1 &= ${L} \\cdot ${q.toFixed(2)} = ${u1.toFixed(2)}\\text{ m} \\\\
+              u_2 &= u_1 \\cdot ${q.toFixed(2)} = ${u2.toFixed(2)}\\text{ m}, \\quad u_3 = ${u3.toFixed(2)}\\text{ m}
+            \\end{aligned}`, true)}
+            <p>Dãy ${tex('(u_n)')} là cấp số nhân với ${tex(`u_1 = ${u1.toFixed(2)}`)} và công bội ${tex(`q = ${qTexB}`)}, nên số hạng tổng quát là:</p>
+            ${tex(`u_n = u_1 \\cdot q^{n-1} = ${u1.toFixed(2)} \\cdot (${q.toFixed(2)})^{n-1} = ${L} \\cdot (${q.toFixed(2)})^n \\;\\text{(m)}`, true)}
+          </div>
+
+          <!-- Step 2 -->
+          <div class="rounded-xl bg-slate-900/85 border border-slate-800 p-4 space-y-2">
+            <div class="flex items-center gap-2">
+              <span class="step-badge bg-sky-500/20 text-sky-300 border border-sky-500/40">2</span>
+              <h4 class="font-bold text-sky-300">Tổng quãng đường chỉ tính ${N} lần kéo lên (dạng SBT Chân Trời ST)</h4>
+            </div>
+            <p>Áp dụng công thức tổng ${N} số hạng đầu của cấp số nhân (với ${tex(`q^{${N}} = (${q.toFixed(2)})^{${N}} \\approx ${qPowN.toFixed(5)}`)}):</p>
+            ${tex(`S_{${N},\\text{lên}} = u_1 \\cdot \\dfrac{1 - q^{${N}}}{1 - q} = ${u1.toFixed(2)} \\cdot \\dfrac{1 - ${qPowN.toFixed(4)}}{${(1 - q).toFixed(2)}} \\approx \\boxed{${sUpN.toFixed(2)}\\text{ m}}`, true)}
+          </div>
+
+          <!-- Step 3 -->
+          <div class="rounded-xl bg-slate-900/85 border border-amber-500/35 p-4 space-y-2">
+            <div class="flex items-center gap-2">
+              <span class="step-badge bg-amber-500/20 text-amber-300 border border-amber-500/40">3</span>
+              <h4 class="font-bold text-amber-300">Tổng quãng đường thực tế cả rơi xuống &amp; kéo lên (dạng SGK Cánh Diều)</h4>
+            </div>
+            <p>Bao gồm lần rơi đầu tiên ${tex(`L = ${L}\\text{ m}`)}, cộng với ${N} lượt được kéo lên (${tex(`S_{${N},\\text{lên}}`)}) và ${N} lượt rơi xuống tương ứng (${tex(`S_{${N},\\text{lên}}`)}):</p>
+            ${tex(`S_{\\text{tổng}} = L + 2 \\cdot S_{${N},\\text{lên}} = ${L} + 2 \\cdot ${sUpN.toFixed(2)} \\approx \\boxed{${sTotalN.toFixed(2)}\\text{ m}}`, true)}
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <div class="rounded-lg bg-emerald-950/50 border border-emerald-500/30 p-2.5">
+                <div class="text-[11px] text-emerald-300 font-bold">✅ Tổng thực tế (rơi + kéo)</div>
+                <div class="text-sm font-extrabold text-white mt-0.5">${sTotalN.toFixed(2)} m</div>
+              </div>
+              <div class="rounded-lg bg-rose-950/40 border border-rose-500/30 p-2.5">
+                <div class="text-[11px] text-rose-300 font-bold">❌ Bẫy chỉ tính ${N} lần rơi</div>
+                <div class="text-sm font-extrabold text-rose-200 mt-0.5">${wrongFallOnlyN.toFixed(2)} m</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 4 -->
+          <div class="rounded-xl bg-slate-900/85 border border-slate-800 p-4 space-y-2">
+            <div class="flex items-center gap-2">
+              <span class="step-badge bg-purple-500/20 text-purple-300 border border-purple-500/40">4</span>
+              <h4 class="font-bold text-purple-300">Giới hạn tổng quãng đường khi dừng hẳn (${tex('n \\to \\infty')})</h4>
+            </div>
+            ${tex(`S_\\infty = L + 2 \\cdot \\dfrac{u_1}{1 - q} = L \\cdot \\dfrac{1 + q}{1 - q} = ${L} \\cdot \\dfrac{1 + ${q.toFixed(2)}}{1 - ${q.toFixed(2)}} = \\boxed{${sInf.toFixed(2)}\\text{ m}}`, true)}
+          </div>
+        `;
+      }
+
+      function resizeBungeeCanvas() {
+        const rect = bungeeCanvasWrap.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        bungeeCanvas.width = Math.max(300, Math.floor(rect.width * dpr));
+        bungeeCanvas.height = Math.max(260, Math.floor(rect.height * dpr));
+        bungeeCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function updateBungeeLiveReadout() {
+        bungeeLivePull.textContent = `${Math.min(bungee.pullsCompleted, bungee.N)} / ${bungee.N}`;
+        bungeeLiveDepth.textContent = `${bungee.currentDepth.toFixed(2)} m`;
+        bungeeLiveDist.textContent = `${bungee.distTraveled.toFixed(2)} m`;
+      }
+
+      function resetBungee() {
+        if (bungee.rafId) {
+          cancelAnimationFrame(bungee.rafId);
+          bungee.rafId = null;
+        }
+        buildBungeeSegments();
+        bungee.running = false;
+        bungee.finished = false;
+        bungee.phaseIdx = 0;
+        bungee.phaseProgress = 0;
+        bungee.currentDepth = 0;
+        bungee.pullsCompleted = 0;
+        bungee.distTraveled = 0;
+        bungee.simTime = 0;
+        bungee.trail = [{ t: 0, depth: 0 }];
+        bungeePlayBtn.textContent = '🪂 Nhảy ngay';
+        updateBungeeLiveReadout();
+        drawBungee();
+      }
+
+      function stepBungee(dt) {
+        const scaledDt = dt * bungee.speed;
+        const seg = bungee.segments[bungee.phaseIdx];
+        if (!seg) {
+          bungee.finished = true;
+          bungee.running = false;
+          bungeePlayBtn.textContent = '🪂 Nhảy lại';
+          return;
+        }
+
+        const prevDepth = bungee.currentDepth;
+        bungee.phaseProgress += scaledDt / seg.dur;
+        bungee.simTime += scaledDt;
+
+        if (bungee.phaseProgress >= 1) {
+          bungee.currentDepth = seg.to;
+          bungee.distTraveled += Math.abs(bungee.currentDepth - prevDepth);
+          if (seg.type === 'up') {
+            bungee.pullsCompleted = Math.max(bungee.pullsCompleted, seg.pullNum);
+          } else if (seg.type === 'fall') {
+            playBungeeElasticSound(seg.pullNum + 1);
+          }
+          bungee.phaseIdx += 1;
+          bungee.phaseProgress = 0;
+          if (bungee.phaseIdx >= bungee.segments.length) {
+            bungee.finished = true;
+            bungee.running = false;
+            bungeePlayBtn.textContent = '🪂 Nhảy lại';
+          }
+        } else {
+          // Smooth physical easing: gravity acceleration on fall, deceleration on upward rebound
+          const p = bungee.phaseProgress;
+          let eased;
+          if (seg.type === 'fall') {
+            eased = p * p; // accelerating downward
+          } else {
+            eased = 1 - (1 - p) * (1 - p); // decelerating upward
+          }
+          bungee.currentDepth = seg.from + (seg.to - seg.from) * eased;
+          bungee.distTraveled += Math.abs(bungee.currentDepth - prevDepth);
+        }
+
+        bungee.trail.push({ t: bungee.simTime, depth: bungee.currentDepth });
+        if (bungee.trail.length > 1000) bungee.trail.shift();
+        updateBungeeLiveReadout();
+      }
+
+      function drawBungee() {
+        const w = bungeeCanvasWrap.clientWidth || 600;
+        const h = bungeeCanvasWrap.clientHeight || 380;
+        const ctx = bungeeCtx;
+
+        // Scenic canyon sky & river gradient
+        const bg = ctx.createLinearGradient(0, 0, 0, h);
+        bg.addColorStop(0, '#0c192c');
+        bg.addColorStop(0.75, '#091120');
+        bg.addColorStop(1, '#06202e');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        const topY = 44;
+        const bottomY = h - 38;
+        const spanH = bottomY - topY;
+        const mapY = (depth) => topY + (depth / bungee.L) * spanH;
+
+        // Divider between Bridge Animation (left) and Oscillation Graph (right)
+        const bridgeZoneW = Math.min(165, Math.max(115, w * 0.26));
+        const graphLeft = bridgeZoneW + 24;
+        const graphRight = w - 20;
+        const graphW = Math.max(100, graphRight - graphLeft);
+
+        // Bridge deck on top-left
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(10, topY - 10, bridgeZoneW - 16, 10);
+        ctx.fillStyle = '#64748b';
+        ctx.fillRect(10, topY - 14, bridgeZoneW - 16, 4);
+        // Bridge railing posts
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1.5;
+        for (let rx = 18; rx < bridgeZoneW - 12; rx += 20) {
+          ctx.beginPath();
+          ctx.moveTo(rx, topY - 14);
+          ctx.lineTo(rx, topY - 24);
+          ctx.stroke();
+        }
+        ctx.beginPath();
+        ctx.moveTo(14, topY - 24);
+        ctx.lineTo(bridgeZoneW - 12, topY - 24);
+        ctx.stroke();
+
+        // Water surface at very bottom
+        ctx.fillStyle = 'rgba(14, 165, 233, 0.16)';
+        ctx.fillRect(0, bottomY + 10, w, h - bottomY - 10);
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(0, bottomY + 10);
+        ctx.lineTo(w, bottomY + 10);
+        ctx.stroke();
+
+        // Anchor & Elastic Bungee Cord
+        const anchorX = bridgeZoneW * 0.56;
+        const jumperY = mapY(bungee.currentDepth);
+
+        // Draw coiled/elastic bungee rope
+        ctx.save();
+        const stretchRatio = bungee.currentDepth / bungee.L;
+        ctx.strokeStyle = stretchRatio > 0.8 ? '#fbbf24' : '#34d399';
+        ctx.lineWidth = Math.max(1.5, 3 - stretchRatio * 1.1);
+        ctx.beginPath();
+        ctx.moveTo(anchorX, topY);
+        const coils = 16;
+        const dy = jumperY - topY;
+        const amp = Math.max(2, 7 * (1 - stretchRatio * 0.72));
+        for (let i = 1; i < coils; i++) {
+          const cy = topY + (i / coils) * dy;
+          const cx = anchorX + (i % 2 === 0 ? -amp : amp);
+          ctx.lineTo(cx, cy);
+        }
+        ctx.lineTo(anchorX, jumperY);
+        ctx.stroke();
+        ctx.restore();
+
+        // Draw Jumper (stylized diver with glowing harness)
+        ctx.save();
+        ctx.translate(anchorX, jumperY);
+        // Harness glow
+        ctx.fillStyle = '#34d399';
+        ctx.shadowColor = 'rgba(52, 211, 153, 0.65)';
+        ctx.shadowBlur = 12;
+        ctx.beginPath();
+        ctx.arc(0, 0, 9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        // Helmet / head
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath();
+        ctx.arc(0, 6, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Depth label on bridge side
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 10px Inter, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('Mặt cầu (0m)', 14, topY - 28);
+        ctx.fillText(`Đáy dây (${bungee.L}m)`, 14, bottomY + 24);
+
+        // Right Side: Oscillation Graph Grid
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+        ctx.lineWidth = 1;
+        ctx.font = '10px Inter, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        for (let i = 0; i <= 4; i++) {
+          const frac = i / 4;
+          const gy = topY + frac * spanH;
+          ctx.beginPath();
+          ctx.moveTo(graphLeft, gy);
+          ctx.lineTo(graphRight, gy);
+          ctx.stroke();
+          ctx.fillStyle = '#64748b';
+          ctx.fillText(`-${Math.round(bungee.L * frac)}m`, graphLeft - 6, gy);
+        }
+
+        // Faint theoretical preview wave
+        const mapGX = (t) => graphLeft + Math.min(1, t / Math.max(1, bungee.totalDuration)) * graphW;
+        ctx.save();
+        ctx.setLineDash([4, 5]);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.24)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        let tAcc = 0;
+        ctx.moveTo(mapGX(0), mapY(0));
+        bungee.segments.forEach((sg) => {
+          const steps = 12;
+          for (let sIdx = 1; sIdx <= steps; sIdx++) {
+            const p = sIdx / steps;
+            const eased = sg.type === 'fall' ? p * p : 1 - (1 - p) * (1 - p);
+            const dVal = sg.from + (sg.to - sg.from) * eased;
+            ctx.lineTo(mapGX(tAcc + p * sg.dur), mapY(dVal));
+          }
+          tAcc += sg.dur;
+        });
+        ctx.stroke();
+        ctx.restore();
+
+        // Live trajectory curve
+        if (bungee.trail.length > 1) {
+          ctx.save();
+          ctx.strokeStyle = '#34d399';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(mapGX(bungee.trail[0].t), mapY(bungee.trail[0].depth));
+          for (let i = 1; i < bungee.trail.length; i++) {
+            ctx.lineTo(mapGX(bungee.trail[i].t), mapY(bungee.trail[i].depth));
+          }
+          ctx.stroke();
+          ctx.restore();
+
+          // Current dot on graph
+          const lastPt = bungee.trail[bungee.trail.length - 1];
+          ctx.fillStyle = '#fbbf24';
+          ctx.beginPath();
+          ctx.arc(mapGX(lastPt.t), mapY(lastPt.depth), 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Label first 4 rebound peaks u1..u4 on graph
+        let tPeakAcc = 0;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        bungee.segments.forEach((sg) => {
+          tPeakAcc += sg.dur;
+          if (sg.type === 'up' && sg.pullNum <= 4) {
+            const px = mapGX(tPeakAcc);
+            const py = mapY(sg.to);
+            ctx.fillStyle = '#fde68a';
+            ctx.font = '600 10px Inter, sans-serif';
+            ctx.fillText(`u${sg.pullNum}=${sg.dist.toFixed(0)}m`, px, Math.max(topY + 12, py - 5));
+          }
+        });
+
+        // Bottom caption
+        ctx.fillStyle = '#64748b';
+        ctx.font = '11px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(`Dao động tắt dần theo cấp số nhân (q = ${Math.round(bungee.q * 100)}%, N = ${bungee.N} lần kéo lên)`, graphLeft + graphW / 2, bottomY + 14);
+      }
+
+      function bungeeLoop(timestamp) {
+        if (!bungee.running) return;
+        if (!bungee.lastTime) bungee.lastTime = timestamp;
+        const dt = Math.min(0.05, (timestamp - bungee.lastTime) / 1000);
+        bungee.lastTime = timestamp;
+
+        stepBungee(dt);
+        drawBungee();
+
+        if (bungee.running) {
+          bungee.rafId = requestAnimationFrame(bungeeLoop);
+        }
+      }
+
+      function toggleBungeePlay() {
+        ensureAudio();
+        if (bungee.finished) resetBungee();
+        bungee.running = !bungee.running;
+        if (bungee.running) {
+          bungeePlayBtn.textContent = '⏸ Tạm dừng';
+          bungee.lastTime = 0;
+          bungee.rafId = requestAnimationFrame(bungeeLoop);
+        } else {
+          bungeePlayBtn.textContent = '▶ Tiếp tục';
+          if (bungee.rafId) {
+            cancelAnimationFrame(bungee.rafId);
+            bungee.rafId = null;
+          }
+        }
+      }
+
+      bungeePlayBtn.addEventListener('click', toggleBungeePlay);
+      bungeeResetBtn.addEventListener('click', resetBungee);
+
+      bungeeInputL.addEventListener('input', () => {
+        bungee.L = parseFloat(bungeeInputL.value);
+        updateBungeeMath();
+        resetBungee();
+      });
+
+      bungeeInputQ.addEventListener('input', () => {
+        bungee.q = parseFloat(bungeeInputQ.value);
+        updateBungeeMath();
+        resetBungee();
+      });
+
+      bungeeInputN.addEventListener('input', () => {
+        bungee.N = parseInt(bungeeInputN.value, 10);
+        updateBungeeMath();
+        resetBungee();
+      });
+
+      bungeeSpeedSel.addEventListener('change', () => {
+        bungee.speed = parseFloat(bungeeSpeedSel.value);
+      });
+
+      const bungeePresets = {
+        cd:    { L: 100, q: 0.75, N: 10 },
+        ctst:  { L: 100, q: 0.80, N: 10 },
+        tower: { L: 15,  q: 0.75, N: 10 }
+      };
+
+      document.querySelectorAll('.bungee-preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const p = bungeePresets[btn.dataset.bpreset];
+          if (!p) return;
+          bungee.L = p.L;
+          bungee.q = p.q;
+          bungee.N = p.N;
+          bungeeInputL.value = String(p.L);
+          bungeeInputQ.value = String(p.q);
+          bungeeInputN.value = String(p.N);
+          updateBungeeMath();
+          resetBungee();
+          toggleBungeePlay();
+        });
+      });
+
+      // =========================================================
+      // INITIALIZATION & RESIZE
+      // =========================================================
+      window.addEventListener('resize', () => {
+        if (activeTab === 'sim') {
+          resizeSimCanvas();
+          drawSim();
+        } else if (activeTab === 'bungee') {
+          resizeBungeeCanvas();
+          drawBungee();
+        } else {
+          resizeGameCanvas();
+          drawGame();
+        }
+      });
+
+      const copySimLatexBtn = document.getElementById('copySimLatexBtn');
+      if (copySimLatexBtn) {
+        copySimLatexBtn.addEventListener('click', () => {
+          copyTextSafe(latestSimLatex, '✅ Đã sao chép lời giải LaTeX (Quả Bóng Rơi)!');
+        });
+      }
+      const copyBungeeLatexBtn = document.getElementById('copyBungeeLatexBtn');
+      if (copyBungeeLatexBtn) {
+        copyBungeeLatexBtn.addEventListener('click', () => {
+          copyTextSafe(latestBungeeLatex, '✅ Đã sao chép lời giải LaTeX (Nhảy Bungee)!');
+        });
+      }
+
+      function renderStaticKatex() {
+        document.querySelectorAll('.katex-inline').forEach((el) => {
+          const expr = el.getAttribute('data-tex');
+          if (expr) el.innerHTML = tex(expr, false);
+        });
+      }
+
+      window.__onKatexLoad = function () {
+        renderStaticKatex();
+        updateMathOutputs();
+        updateBungeeMath();
+      };
+
+      window.onload = function () {
+        renderStaticKatex();
+        initMathChart();
+        updateMathOutputs();
+        resizeSimCanvas();
+        resetSim();
+        updateBungeeMath();
+        resizeBungeeCanvas();
+        resetBungee();
+        initBgStars();
+        resizeGameCanvas();
+        resetGameWorld();
+        drawGame();
+      };
+    })();
+  </script>
+</body>
+</html>
