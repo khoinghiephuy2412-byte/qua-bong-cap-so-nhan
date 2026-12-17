@@ -848,6 +848,38 @@
   <!-- Main Content -->
   <main class="flex-1 app-shell py-4 sm:py-5">
 
+    <!-- Compact Student Progress Strip -->
+    <div id="trkStudentBar" class="mb-4 recessed-tile rounded-xl px-3 py-2 sm:px-4 flex flex-wrap items-center justify-between gap-2.5 text-xs">
+      <div class="flex flex-wrap items-center gap-2.5 min-w-0">
+        <div id="trkAvatar" class="w-7 h-7 rounded-full bg-gradient-to-br from-sky-400 to-emerald-400 text-slate-950 font-extrabold text-xs flex items-center justify-center shrink-0">HS</div>
+        <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+          <span id="trkDisplayName" class="font-bold text-white truncate max-w-[180px] sm:max-w-[260px]">Chưa nhập tên</span>
+          <span id="trkDisplayClass" class="font-mono-num text-[11px] px-2 py-0.5 rounded-md bg-slate-800/90 text-sky-300 border border-slate-700/80">—</span>
+        </div>
+        <div class="inline-flex items-center gap-1.5 text-[11px] text-slate-300 pl-0 sm:pl-2 sm:border-l sm:border-slate-800">
+          <span id="trkSyncDot" class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>
+          <span id="trkSyncText">Lưu trên máy</span>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 sm:gap-2.5 shrink-0">
+        <div class="flex items-center gap-2">
+          <span id="trkProgressText" class="font-mono-num text-[11px] sm:text-xs font-semibold text-emerald-300">Tiến độ: 1/8 (13%)</span>
+          <div class="w-20 h-1.5 rounded-full bg-slate-800 overflow-hidden hidden sm:block">
+            <div id="trkProgressBar" class="h-full rounded-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all duration-300" style="width: 13%;"></div>
+          </div>
+        </div>
+        <button id="trkEditProfileBtn" type="button"
+          class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+          Sửa tên
+        </button>
+        <button id="trkSyncNowBtn" type="button"
+          class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-400/35 transition">
+          Nộp tiến độ
+        </button>
+      </div>
+    </div>
+
     <!-- ========================================================= -->
     <!-- VIEW 1: GEOMETRIC PROGRESSION BOUNCING BALL SIMULATOR     -->
     <!-- ========================================================= -->
@@ -1500,12 +1532,285 @@
 
   </main>
 
+  <!-- Teacher Progress Dashboard (?gv=1) -->
+  <section id="trkTeacherView" class="hidden flex-1 app-shell py-4 sm:py-6">
+
+    <!-- PIN Gate -->
+    <div id="trkPinBox" class="max-w-md mx-auto panel-surface rounded-2xl p-6 space-y-4 mt-4 sm:mt-8">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-sky-500/15 border border-sky-400/35 text-sky-300 flex items-center justify-center shrink-0">
+          <svg aria-hidden="true" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h2 class="text-base sm:text-lg font-extrabold text-white">Bảng theo dõi giáo viên</h2>
+          <p class="text-xs text-slate-300">Nhập mã PIN để xem danh sách học sinh, tiến độ và điểm trò chơi.</p>
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label for="trkPinInput" class="block text-xs font-semibold text-slate-200 mb-1.5">Mã PIN giáo viên</label>
+          <input id="trkPinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="Nhập mã PIN giáo viên"
+            class="w-full min-h-[42px] rounded-xl deep-well px-3.5 py-2 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-sky-400" />
+        </div>
+        <p id="trkPinErr" class="hidden text-xs font-semibold text-rose-400">Mã PIN chưa đúng. Vui lòng thử lại.</p>
+        <div class="flex flex-wrap items-center gap-2.5 pt-1">
+          <button id="trkPinSubmitBtn" type="button"
+            class="flex-1 min-h-[42px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-sky-400 to-cyan-400 hover:from-sky-300 hover:to-cyan-300 text-slate-950 shadow-lg shadow-sky-500/20 transition">
+            Mở bảng theo dõi
+          </button>
+          <button id="trkPinBackBtn" type="button"
+            class="min-h-[42px] px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+            Quay lại trang học sinh
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Teacher Dashboard Body -->
+    <div id="trkDashBody" class="hidden space-y-4 sm:space-y-5">
+      <div class="panel-surface rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="text-base sm:text-xl font-extrabold text-white tracking-[-0.02em]">Theo dõi tiến độ học sinh</h2>
+            <span id="trkGvStatus" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-200 border border-slate-700">Dữ liệu trên máy</span>
+          </div>
+          <p class="text-xs text-slate-300 mt-0.5">Quả Bóng Cấp Số Nhân &amp; Trò Chơi Bóng Nảy Lên • Tự động làm mới mỗi 15 giây</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto min-w-0">
+          <button id="trkRefreshBtn" type="button"
+            class="min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 inline-flex items-center gap-1.5 transition">
+            <svg aria-hidden="true" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+              <path d="M3 3v5h5"></path>
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+              <path d="M16 16h5v5"></path>
+            </svg>
+            <span>Làm mới</span>
+          </button>
+          <button id="trkExportCsvBtn" type="button"
+            class="min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-400/35 inline-flex items-center gap-1.5 transition">
+            <svg aria-hidden="true" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>Xuất CSV</span>
+          </button>
+          <button id="trkToggleSetupBtn" type="button"
+            class="min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-400/35 inline-flex items-center gap-1.5 transition">
+            <svg aria-hidden="true" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+            <span>Cài đặt Sheet &amp; Link</span>
+          </button>
+          <button id="trkExitGvBtn" type="button"
+            class="min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-sky-400 to-cyan-400 hover:from-sky-300 hover:to-cyan-300 text-slate-950 transition">
+            Về trang học sinh
+          </button>
+        </div>
+      </div>
+
+      <!-- Setup & Share Links Panel -->
+      <div id="trkSetupPanel" class="panel-surface rounded-2xl p-4 sm:p-5 space-y-4 border border-sky-500/30">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-white">Kết nối Google Sheet &amp; Tạo link gửi học sinh</h3>
+            <p class="text-xs text-slate-300">Chỉ cần cài 1 lần (~1 phút) để nhận dữ liệu từ mọi điện thoại/máy tính của học sinh.</p>
+          </div>
+          <button id="trkCopyGasBtn" type="button"
+            class="min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-400 hover:bg-emerald-300 text-slate-950 inline-flex items-center gap-1.5 transition">
+            <svg aria-hidden="true" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span>Sao chép mã Apps Script</span>
+          </button>
+        </div>
+
+        <ol class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs text-slate-200">
+          <li class="recessed-tile rounded-xl p-3"><strong class="text-sky-300">1.</strong> Mở <span class="font-mono-num text-white">sheet.new</span> tạo Google Sheet mới.</li>
+          <li class="recessed-tile rounded-xl p-3"><strong class="text-sky-300">2.</strong> Vào <em>Tiện ích mở rộng → Apps Script</em>, xóa mã cũ và dán mã đã sao chép.</li>
+          <li class="recessed-tile rounded-xl p-3"><strong class="text-sky-300">3.</strong> Chọn <em>Triển khai → Ứng dụng web → Quyền truy cập: Bất kỳ ai (Anyone)</em>.</li>
+          <li class="recessed-tile rounded-xl p-3"><strong class="text-sky-300">4.</strong> Dán link <span class="font-mono-num text-emerald-300">/exec</span> vào ô dưới rồi bấm <em>Lưu &amp; đồng bộ</em>.</li>
+        </ol>
+
+        <div class="space-y-2">
+          <label for="trkApiInput" class="block text-xs font-semibold text-slate-200">Link Web App Google Apps Script (/exec)</label>
+          <div class="flex flex-wrap gap-2">
+            <input id="trkApiInput" type="url" placeholder="https://script.google.com/macros/s/.../exec"
+              class="flex-1 min-w-[220px] min-h-[40px] rounded-xl deep-well px-3 py-2 text-xs font-mono-num text-white placeholder:text-slate-400 focus:outline-none focus:border-sky-400" />
+            <button id="trkApiSaveBtn" type="button"
+              class="min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold bg-sky-400 hover:bg-sky-300 text-slate-950 transition">
+              Lưu &amp; đồng bộ
+            </button>
+            <button id="trkApiClearBtn" type="button"
+              class="min-h-[40px] px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+              Xóa
+            </button>
+          </div>
+          <p id="trkApiHint" class="text-[11px] text-slate-300">Khi lưu xong, link học sinh bên dưới sẽ tự gắn sẵn kết nối để các em mở là tự động gửi tiến độ về Sheet.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 pt-1">
+          <div class="recessed-tile rounded-xl p-3 space-y-1.5 min-w-0">
+            <label for="trkStudentLinkOut" class="block text-[11px] font-bold text-emerald-300">Link gửi học sinh</label>
+            <div class="flex gap-2">
+              <input id="trkStudentLinkOut" type="text" readonly
+                class="flex-1 min-w-0 rounded-lg deep-well px-2.5 py-1.5 text-[11px] font-mono-num text-slate-200" />
+              <button id="trkCopyStudentLinkBtn" type="button"
+                class="shrink-0 px-3 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-400/35 transition">
+                Sao chép link học sinh
+              </button>
+            </div>
+          </div>
+          <div class="recessed-tile rounded-xl p-3 space-y-1.5 min-w-0">
+            <label for="trkTeacherLinkOut" class="block text-[11px] font-bold text-sky-300">Link mở nhanh giáo viên (?gv=1)</label>
+            <div class="flex gap-2">
+              <input id="trkTeacherLinkOut" type="text" readonly
+                class="flex-1 min-w-0 rounded-lg deep-well px-2.5 py-1.5 text-[11px] font-mono-num text-slate-200" />
+              <button id="trkCopyTeacherLinkBtn" type="button"
+                class="shrink-0 px-3 py-1.5 rounded-lg text-[11px] font-bold bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-400/35 transition">
+                Sao chép link giáo viên
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="panel-surface rounded-2xl p-4 border-t-2 border-t-sky-400 min-w-0">
+          <div class="text-xs text-slate-300 font-medium">Tổng học sinh đã vào</div>
+          <div id="trkKpiTotal" class="kpi-value text-sky-300 mt-1">0</div>
+        </div>
+        <div class="panel-surface rounded-2xl p-4 border-t-2 border-t-emerald-400 min-w-0">
+          <div class="text-xs text-slate-300 font-medium">Đang hoạt động (≤ 2 phút)</div>
+          <div id="trkKpiOnline" class="kpi-value text-emerald-300 mt-1">0</div>
+        </div>
+        <div class="panel-surface rounded-2xl p-4 border-t-2 border-t-cyan-400 min-w-0">
+          <div class="text-xs text-slate-300 font-medium">Tiến độ trung bình</div>
+          <div id="trkKpiAvgPct" class="kpi-value text-cyan-300 mt-1">0%</div>
+        </div>
+        <div class="panel-surface rounded-2xl p-4 border-t-2 border-t-amber-400 min-w-0">
+          <div class="text-xs text-slate-300 font-medium">Điểm game cao nhất</div>
+          <div id="trkKpiTopScore" class="kpi-value text-amber-300 mt-1">0</div>
+          <div id="trkKpiTopName" class="text-[11px] text-slate-300 truncate mt-0.5">—</div>
+        </div>
+      </div>
+
+      <!-- Filter Row + Roster Table -->
+      <div class="panel-surface rounded-2xl p-4 space-y-3.5">
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+          <div class="sm:col-span-6 min-w-0">
+            <input id="trkSearchInput" type="search" placeholder="Tìm theo họ tên hoặc mã học sinh..."
+              class="w-full min-h-[40px] rounded-xl deep-well px-3.5 py-2 text-xs text-white placeholder:text-slate-400 focus:outline-none focus:border-sky-400" />
+          </div>
+          <div class="sm:col-span-3 min-w-0">
+            <select id="trkClassFilter" class="lab-select w-full rounded-xl border border-slate-700/80 text-xs text-slate-100 px-3 py-2 focus:outline-none focus:border-sky-400">
+              <option value="">Tất cả lớp</option>
+            </select>
+          </div>
+          <div class="sm:col-span-3 min-w-0">
+            <select id="trkSortSelect" class="lab-select w-full rounded-xl border border-slate-700/80 text-xs text-slate-100 px-3 py-2 focus:outline-none focus:border-sky-400">
+              <option value="recent">Mới cập nhật</option>
+              <option value="pct">Tiến độ cao → thấp</option>
+              <option value="score">Điểm game cao → thấp</option>
+              <option value="name">Tên A → Z</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto custom-scroll rounded-xl deep-well">
+          <table class="data-table text-xs">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Học sinh</th>
+                <th>Lớp</th>
+                <th>Tiến độ</th>
+                <th>Mô phỏng</th>
+                <th>Bungee</th>
+                <th>Game</th>
+                <th>Thời gian</th>
+                <th>Cập nhật</th>
+              </tr>
+            </thead>
+            <tbody id="trkTableBody" class="divide-y divide-slate-800/80 text-slate-100"></tbody>
+          </table>
+          <div id="trkEmptyState" class="hidden py-10 px-4 text-center text-xs text-slate-300">
+            Chưa có dữ liệu học sinh phù hợp. Khi học sinh vào link và nhập tên, tiến độ sẽ hiện tại đây.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <footer class="border-t border-slate-800/75 bg-[#050a14]/85" style="padding-bottom: env(safe-area-inset-bottom);">
     <div class="app-shell py-3 flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs text-slate-400">
       <span>Toán 11 — Cấp số nhân &amp; Cấp số nhân lùi vô hạn</span>
-      <span>Một tệp HTML độc lập • Điện thoại, máy tính &amp; TV lớp học</span>
+      <div class="flex flex-wrap items-center gap-3">
+        <span>Một tệp HTML độc lập • Điện thoại, máy tính &amp; TV lớp học</span>
+        <button id="trkOpenGvBtn" type="button" class="text-sky-300 hover:text-sky-200 font-semibold underline underline-offset-2 transition-colors">
+          Bảng giáo viên (GV)
+        </button>
+      </div>
     </div>
   </footer>
+
+  <!-- Student Profile Modal -->
+  <div id="trkProfileModal" role="dialog" aria-modal="true" aria-labelledby="trkModalTitle"
+    class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-md panel-surface rounded-2xl p-6 space-y-4 border border-slate-700/80 shadow-2xl">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 to-emerald-400 text-slate-950 flex items-center justify-center shrink-0">
+          <svg aria-hidden="true" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+        </div>
+        <div>
+          <h2 id="trkModalTitle" class="text-base sm:text-lg font-extrabold text-white">Nhập thông tin học sinh</h2>
+          <p class="text-xs text-slate-300">Để lưu tiến độ trải nghiệm và kỷ lục trò chơi của em.</p>
+        </div>
+      </div>
+
+      <form id="trkProfileForm" class="space-y-3" novalidate>
+        <div>
+          <label for="trkNameInput" class="block text-xs font-semibold text-slate-200 mb-1.5">Họ và tên <span class="text-rose-400">*</span></label>
+          <input id="trkNameInput" type="text" maxlength="60" placeholder="VD: Nguyễn Minh Anh"
+            class="w-full min-h-[42px] rounded-xl deep-well px-3.5 py-2 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-sky-400" />
+        </div>
+        <div>
+          <label for="trkClassInput" class="block text-xs font-semibold text-slate-200 mb-1.5">Lớp</label>
+          <input id="trkClassInput" type="text" maxlength="20" placeholder="VD: 11A1"
+            class="w-full min-h-[42px] rounded-xl deep-well px-3.5 py-2 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-sky-400" />
+        </div>
+        <p id="trkProfileErr" class="hidden text-xs font-semibold text-rose-400">Vui lòng nhập họ và tên học sinh.</p>
+        <div class="flex flex-wrap items-center gap-2.5 pt-1">
+          <button id="trkProfileSaveBtn" type="submit"
+            class="flex-1 min-h-[42px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-sky-400 to-emerald-400 hover:from-sky-300 hover:to-emerald-300 text-slate-950 shadow-lg shadow-sky-500/20 transition">
+            Bắt đầu trải nghiệm
+          </button>
+          <button id="trkProfileCancelBtn" type="button"
+            class="hidden min-h-[42px] px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+            Hủy
+          </button>
+        </div>
+      </form>
+
+      <div class="pt-2 border-t border-slate-800 text-center">
+        <button id="trkModalGvBtn" type="button" class="text-xs font-semibold text-sky-300 hover:text-sky-200 underline underline-offset-2 transition-colors">
+          Bạn là giáo viên? Mở bảng theo dõi
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- In-page Toast Notification -->
   <div id="appToast" role="status" aria-live="polite" style="bottom: max(1rem, env(safe-area-inset-bottom));" class="fixed left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:right-5 sm:bottom-5 z-50 hidden max-w-[calc(100vw-2rem)] px-4 py-2.5 rounded-xl bg-slate-900/95 backdrop-blur-md border border-sky-400/50 text-sky-100 text-xs font-semibold shadow-2xl shadow-sky-950/70 transition-opacity"></div>
@@ -3787,6 +4092,811 @@ $$S_{\text{tổng}} = L + 2 S_{` + N + String.raw`,\text{lên}} = ` + L + String
         resetGameWorld();
         drawGame();
       };
+    })();
+  </script>
+
+  <script id="qbsnTrackerScript">
+    (function () {
+      'use strict';
+
+      const APP_ID = 'qbsn-toan11-2627';
+      const TEACHER_PIN = '2412';
+      const STORE_KEY = 'qbsn_student_state_v1';
+      const TRACKER_KEY = 'qbsn_tracker_url_v1';
+      const ROSTER_KEY = 'qbsn_local_roster_v1';
+      const MILESTONES = [
+        'visit_sim', 'play_sim', 'preset_sim', 'tweak_sim',
+        'visit_bungee', 'play_bungee', 'visit_game', 'play_game'
+      ];
+      const GAS_TEMPLATE = "/**\n * Google Apps Script \u2014 Theo d\u00f5i ti\u1ebfn \u0111\u1ed9 Qu\u1ea3 B\u00f3ng C\u1ea5p S\u1ed1 Nh\u00e2n & Tr\u00f2 Ch\u01a1i B\u00f3ng N\u1ea3y L\u00ean (To\u00e1n 11)\n * C\u00e0i \u0111\u1eb7t:\n *   1. M\u1edf sheet.new\n *   2. Ti\u1ec7n \u00edch m\u1edf r\u1ed9ng -> Apps Script -> x\u00f3a m\u00e3 m\u1eabu -> d\u00e1n to\u00e0n b\u1ed9 m\u00e3 n\u00e0y v\u00e0 L\u01b0u\n *   3. Tri\u1ec3n khai -> T\u00f9y ch\u1ecdn tri\u1ec3n khai m\u1edbi -> \u1ee8ng d\u1ee5ng web -> Quy\u1ec1n truy c\u1eadp: B\u1ea5t k\u1ef3 ai (Anyone)\n *   4. Sao ch\u00e9p URL Web App (/exec) d\u00e1n v\u00e0o B\u1ea3ng gi\u00e1o vi\u00ean (?gv=1)\n */\nconst SHEET_NAME = \"TienDo_QuaBong_CSN\";\nconst TEACHER_PIN = \"2412\";\n\nconst HEADERS = [\n  \"studentId\",\n  \"H\u1ecd v\u00e0 t\u00ean\",\n  \"L\u1edbp\",\n  \"Ho\u00e0n th\u00e0nh\",\n  \"T\u1ed5ng m\u1ee5c\",\n  \"Ti\u1ebfn \u0111\u1ed9 (%)\",\n  \"L\u1ea7n th\u1ea3 b\u00f3ng\",\n  \"L\u1ea7n nh\u1ea3y Bungee\",\n  \"\u0110\u1ec1 m\u1eabu \u0111\u00e3 th\u1eed\",\n  \"L\u01b0\u1ee3t ch\u01a1i Game\",\n  \"\u0110i\u1ec3m game cao nh\u1ea5t\",\n  \"\u0110\u1ed9 cao cao nh\u1ea5t (m)\",\n  \"Th\u1eddi gian h\u1ecdc (gi\u00e2y)\",\n  \"Tr\u1ea1ng th\u00e1i\",\n  \"C\u1eadp nh\u1eadt l\u00fac\",\n  \"Chi ti\u1ebft JSON\"\n];\n\nfunction getOrCreateSheet_() {\n  const ss = SpreadsheetApp.getActiveSpreadsheet();\n  let sheet = ss.getSheetByName(SHEET_NAME);\n  if (!sheet) {\n    sheet = ss.insertSheet(SHEET_NAME);\n    sheet.appendRow(HEADERS);\n    sheet.getRange(1, 1, 1, HEADERS.length).setFontWeight(\"bold\").setBackground(\"#e2e8f0\");\n    sheet.setFrozenRows(1);\n  } else if (sheet.getLastRow() === 0) {\n    sheet.appendRow(HEADERS);\n    sheet.getRange(1, 1, 1, HEADERS.length).setFontWeight(\"bold\").setBackground(\"#e2e8f0\");\n    sheet.setFrozenRows(1);\n  }\n  return sheet;\n}\n\nfunction jsonOut_(obj) {\n  return ContentService\n    .createTextOutput(JSON.stringify(obj))\n    .setMimeType(ContentService.MimeType.JSON);\n}\n\nfunction doPost(e) {\n  const lock = LockService.getScriptLock();\n  try {\n    lock.waitLock(15000);\n    const raw = (e && e.postData && e.postData.contents) ? e.postData.contents : \"{}\";\n    const data = JSON.parse(raw);\n    if (!data || !data.studentId) {\n      return jsonOut_({ ok: false, error: \"missing studentId\" });\n    }\n\n    const sheet = getOrCreateSheet_();\n    const lastRow = sheet.getLastRow();\n    let targetRow = -1;\n    if (lastRow >= 2) {\n      const ids = sheet.getRange(2, 1, lastRow - 1, 1).getValues();\n      for (let i = 0; i < ids.length; i++) {\n        if (String(ids[i][0]) === String(data.studentId)) {\n          targetRow = i + 2;\n          break;\n        }\n      }\n    }\n\n    const done = Number(data.done || 0);\n    const total = Number(data.total || 8);\n    const pct = total > 0 ? Math.round((done / total) * 100) : 0;\n    const presetsList = Array.isArray(data.presetsTried) ? data.presetsTried : [];\n    const detail = {\n      milestones: data.milestones || {},\n      presetsTried: presetsList,\n      latexCopied: Number(data.latexCopied || 0),\n      joinedAt: Number(data.joinedAt || Date.now()),\n      lastActive: Number(data.lastActive || Date.now()),\n      appId: data.appId || \"qbsn-toan11-2627\"\n    };\n\n    const row = [\n      String(data.studentId),\n      String(data.name || \"Ch\u01b0a nh\u1eadp t\u00ean\"),\n      String(data.klass || \"\"),\n      done,\n      total,\n      pct,\n      Number(data.simRuns || 0),\n      Number(data.bungeeRuns || 0),\n      presetsList.length,\n      Number(data.gamePlays || 0),\n      Number(data.gameBest || 0),\n      Number(data.gameMaxHeight || 0),\n      Number(data.activeSeconds || 0),\n      String(data.status || \"\u0110ang tr\u1ea3i nghi\u1ec7m\"),\n      new Date().toLocaleString(\"vi-VN\", { timeZone: \"Asia/Ho_Chi_Minh\" }),\n      JSON.stringify(detail)\n    ];\n\n    if (targetRow > 0) {\n      sheet.getRange(targetRow, 1, 1, HEADERS.length).setValues([row]);\n    } else {\n      sheet.appendRow(row);\n    }\n    return jsonOut_({ ok: true, updatedAt: Date.now() });\n  } catch (err) {\n    return jsonOut_({ ok: false, error: String(err) });\n  } finally {\n    try { lock.releaseLock(); } catch (_) {}\n  }\n}\n\nfunction doGet(e) {\n  try {\n    const params = (e && e.parameter) ? e.parameter : {};\n    if (params.pin !== TEACHER_PIN) {\n      return jsonOut_({ ok: false, error: \"Invalid teacher PIN\" });\n    }\n    const sheet = getOrCreateSheet_();\n    const lastRow = sheet.getLastRow();\n    const rows = [];\n    if (lastRow >= 2) {\n      const vals = sheet.getRange(2, 1, lastRow - 1, HEADERS.length).getValues();\n      for (let i = 0; i < vals.length; i++) {\n        const r = vals[i];\n        let detail = {};\n        try { detail = JSON.parse(r[15] || \"{}\"); } catch (_) {}\n        rows.push({\n          studentId: String(r[0]),\n          name: String(r[1]),\n          klass: String(r[2]),\n          done: Number(r[3] || 0),\n          total: Number(r[4] || 8),\n          pct: Number(r[5] || 0),\n          simRuns: Number(r[6] || 0),\n          bungeeRuns: Number(r[7] || 0),\n          presetsCount: Number(r[8] || 0),\n          gamePlays: Number(r[9] || 0),\n          gameBest: Number(r[10] || 0),\n          gameMaxHeight: Number(r[11] || 0),\n          activeSeconds: Number(r[12] || 0),\n          status: String(r[13] || \"\"),\n          updatedText: String(r[14] || \"\"),\n          milestones: detail.milestones || {},\n          presetsTried: Array.isArray(detail.presetsTried) ? detail.presetsTried : [],\n          latexCopied: Number(detail.latexCopied || 0),\n          joinedAt: Number(detail.joinedAt || 0),\n          lastActive: Number(detail.lastActive || 0)\n        });\n      }\n    }\n    return jsonOut_({ ok: true, count: rows.length, students: rows });\n  } catch (err) {\n    return jsonOut_({ ok: false, error: String(err) });\n  }\n}\n";
+
+      function genStudentId() {
+        return 'CSN-' + Math.random().toString(36).slice(2, 8).toUpperCase();
+      }
+
+      const defaultState = () => ({
+        studentId: genStudentId(),
+        name: '',
+        klass: '',
+        joinedAt: Date.now(),
+        lastActive: Date.now(),
+        activeSeconds: 0,
+        simRuns: 0,
+        bungeeRuns: 0,
+        gamePlays: 0,
+        gameBest: 0,
+        gameMaxHeight: 0,
+        latexCopied: 0,
+        presetsTried: [],
+        milestones: { visit_sim: true }
+      });
+
+      const state = defaultState();
+      let gvUnlocked = false;
+      let gvRefreshTimer = null;
+      let syncDebounceTimer = null;
+      let toastTimer = null;
+      let latestRoster = [];
+
+      const el = (id) => document.getElementById(id);
+      const mainEl = document.querySelector('main');
+      const teacherView = el('trkTeacherView');
+      const pinBox = el('trkPinBox');
+      const dashBody = el('trkDashBody');
+      const profileModal = el('trkProfileModal');
+
+      function escHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(msg) {
+        const t = el('appToast');
+        if (!t) return;
+        t.textContent = msg;
+        t.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
+      }
+
+      async function copyText(text, successMsg) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            showToast(successMsg);
+            return;
+          }
+        } catch (_) {}
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(successMsg);
+        } catch (_) {
+          showToast('Không thể sao chép tự động.');
+        }
+      }
+
+      function isValidTrackerUrl(u) {
+        return typeof u === 'string' && (
+          u.startsWith('https://') ||
+          u.startsWith('http://localhost') ||
+          u.startsWith('http://127.0.0.1')
+        );
+      }
+
+      function getTrackerUrl() {
+        const qs = new URLSearchParams(window.location.search);
+        const api = (qs.get('api') || '').trim();
+        if (isValidTrackerUrl(api)) {
+          try { localStorage.setItem(TRACKER_KEY, api); } catch (_) {}
+        }
+        try {
+          return localStorage.getItem(TRACKER_KEY) || '';
+        } catch (_) {
+          return '';
+        }
+      }
+
+      function loadLocal() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+          if (saved && typeof saved === 'object') {
+            Object.assign(state, saved);
+            state.milestones = Object.assign({ visit_sim: true }, saved.milestones || {});
+            state.presetsTried = Array.isArray(saved.presetsTried) ? saved.presetsTried : [];
+          }
+        } catch (_) {}
+        if (!state.studentId) state.studentId = genStudentId();
+      }
+
+      function computeProgress() {
+        const m = state.milestones || {};
+        let done = 0;
+        for (let i = 0; i < MILESTONES.length; i++) {
+          if (m[MILESTONES[i]]) done++;
+        }
+        const total = MILESTONES.length;
+        const pct = Math.round((done / total) * 100);
+        return { done, total, pct };
+      }
+
+      function readGameBestFromDom() {
+        const bestEl = el('gameBest');
+        const scoreEl = el('finalScore');
+        const h1El = el('gameHeight');
+        const h2El = el('finalHeight');
+        const b1 = parseInt((bestEl && bestEl.textContent) || '0', 10) || 0;
+        const b2 = parseInt((scoreEl && scoreEl.textContent) || '0', 10) || 0;
+        const h1 = parseFloat(String((h1El && h1El.textContent) || '0').replace(/[^\d.]/g, '')) || 0;
+        const h2 = parseFloat(String((h2El && h2El.textContent) || '0').replace(/[^\d.]/g, '')) || 0;
+        if (b1 > state.gameBest) state.gameBest = b1;
+        if (b2 > state.gameBest) state.gameBest = b2;
+        if (h1 > state.gameMaxHeight) state.gameMaxHeight = Math.round(h1);
+        if (h2 > state.gameMaxHeight) state.gameMaxHeight = Math.round(h2);
+      }
+
+      function buildPayload() {
+        readGameBestFromDom();
+        const { done, total, pct } = computeProgress();
+        state.lastActive = Date.now();
+        return {
+          appId: APP_ID,
+          studentId: state.studentId,
+          name: state.name || 'Chưa nhập tên',
+          klass: state.klass || '',
+          done,
+          total,
+          pct,
+          simRuns: state.simRuns || 0,
+          bungeeRuns: state.bungeeRuns || 0,
+          presetsCount: (state.presetsTried || []).length,
+          presetsTried: state.presetsTried || [],
+          gamePlays: state.gamePlays || 0,
+          gameBest: state.gameBest || 0,
+          gameMaxHeight: state.gameMaxHeight || 0,
+          activeSeconds: state.activeSeconds || 0,
+          latexCopied: state.latexCopied || 0,
+          milestones: state.milestones || {},
+          joinedAt: state.joinedAt || Date.now(),
+          lastActive: state.lastActive,
+          status: pct >= 100 ? 'Hoàn thành hết' : 'Đang trải nghiệm',
+          updatedText: new Date().toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })
+        };
+      }
+
+      function saveLocal() {
+        try {
+          localStorage.setItem(STORE_KEY, JSON.stringify(state));
+          if (state.name && state.name.trim()) {
+            const roster = JSON.parse(localStorage.getItem(ROSTER_KEY) || '{}');
+            roster[state.studentId] = buildPayload();
+            localStorage.setItem(ROSTER_KEY, JSON.stringify(roster));
+          }
+        } catch (_) {}
+      }
+
+      function getInitials(name) {
+        const clean = String(name || '').trim();
+        if (!clean) return 'HS';
+        const parts = clean.split(/\s+/);
+        if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+        return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+      }
+
+      function setSyncStatus(mode, text) {
+        const dot = el('trkSyncDot');
+        const label = el('trkSyncText');
+        if (!dot || !label) return;
+        dot.className = 'w-2 h-2 rounded-full shrink-0 ' + (
+          mode === 'ok' ? 'bg-emerald-400' :
+          mode === 'syncing' ? 'bg-sky-400 animate-pulse' :
+          mode === 'err' ? 'bg-rose-400' : 'bg-slate-400'
+        );
+        label.textContent = text;
+      }
+
+      function renderStudentBar() {
+        const { done, total, pct } = computeProgress();
+        const name = (state.name || '').trim();
+        el('trkAvatar').textContent = getInitials(name);
+        el('trkDisplayName').textContent = name || 'Chưa nhập tên';
+        el('trkDisplayClass').textContent = (state.klass || '').trim() || '—';
+        el('trkProgressText').textContent = `Tiến độ: ${done}/${total} (${pct}%)`;
+        el('trkProgressBar').style.width = `${pct}%`;
+      }
+
+      async function pushSync(manual, useKeepalive) {
+        saveLocal();
+        renderStudentBar();
+        const url = getTrackerUrl();
+        if (!url) {
+          setSyncStatus('local', 'Lưu trên máy');
+          if (manual) showToast('Đã lưu tiến độ trên máy (chưa gắn link Google Sheet).');
+          return;
+        }
+        if (!state.name || !state.name.trim()) {
+          if (manual) showToast('Vui lòng nhập họ tên trước khi nộp tiến độ.');
+          return;
+        }
+        const payload = buildPayload();
+        setSyncStatus('syncing', 'Đang đồng bộ...');
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload),
+            keepalive: Boolean(useKeepalive)
+          });
+          const data = await res.json();
+          if (data && data.ok) {
+            const hhmm = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+            setSyncStatus('ok', `Đã đồng bộ ${hhmm}`);
+            if (manual) showToast('Đã nộp tiến độ lên bảng giáo viên!');
+          } else {
+            setSyncStatus('err', 'Lỗi đồng bộ');
+            if (manual) showToast('Không thể đồng bộ Sheet. Đã lưu cục bộ.');
+          }
+        } catch (_) {
+          setSyncStatus('err', 'Lỗi đồng bộ');
+          if (manual) showToast('Lỗi kết nối Sheet. Đã lưu trên máy.');
+        }
+      }
+
+      function scheduleSync() {
+        saveLocal();
+        renderStudentBar();
+        if (syncDebounceTimer) clearTimeout(syncDebounceTimer);
+        syncDebounceTimer = setTimeout(() => {
+          pushSync(false, false);
+        }, 1200);
+      }
+
+      function markMilestone(key) {
+        if (!state.milestones) state.milestones = {};
+        if (!state.milestones[key]) {
+          state.milestones[key] = true;
+          scheduleSync();
+        }
+      }
+
+      function addPresetTried(code) {
+        if (!code) return;
+        if (!Array.isArray(state.presetsTried)) state.presetsTried = [];
+        if (!state.presetsTried.includes(code)) {
+          state.presetsTried.push(code);
+        }
+      }
+
+      // Keyboard isolation so typing in modal / teacher dashboard never triggers game controls
+      [profileModal, teacherView].forEach((container) => {
+        if (!container) return;
+        container.addEventListener('keydown', (e) => e.stopPropagation());
+        container.addEventListener('keyup', (e) => e.stopPropagation());
+      });
+
+      function openProfileModal(allowCancel) {
+        el('trkNameInput').value = state.name || '';
+        el('trkClassInput').value = state.klass || '';
+        el('trkProfileErr').classList.add('hidden');
+        el('trkProfileCancelBtn').classList.toggle('hidden', !allowCancel);
+        profileModal.classList.remove('hidden');
+        setTimeout(() => el('trkNameInput').focus(), 20);
+      }
+
+      function closeProfileModal() {
+        profileModal.classList.add('hidden');
+      }
+
+      function formatDuration(secs) {
+        const s = Math.max(0, Math.floor(Number(secs || 0)));
+        if (s < 60) return `${s}s`;
+        const m = Math.floor(s / 60);
+        const rem = s % 60;
+        return rem ? `${m}p ${rem}s` : `${m}p`;
+      }
+
+      function formatUpdated(student) {
+        if (student.updatedText) return student.updatedText;
+        if (student.lastActive) return new Date(student.lastActive).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
+        return '—';
+      }
+
+      function baseShareUrl() {
+        return window.location.origin + window.location.pathname;
+      }
+
+      function refreshShareLinks() {
+        const base = baseShareUrl();
+        const url = getTrackerUrl();
+        const studentUrl = url ? `${base}?api=${encodeURIComponent(url)}` : base;
+        const teacherUrl = url ? `${base}?gv=1&api=${encodeURIComponent(url)}` : `${base}?gv=1`;
+        el('trkStudentLinkOut').value = studentUrl;
+        el('trkTeacherLinkOut').value = teacherUrl;
+      }
+
+      function renderRoster() {
+        const q = (el('trkSearchInput').value || '').trim().toLowerCase();
+        const clsFilter = el('trkClassFilter').value || '';
+        const sortBy = el('trkSortSelect').value || 'recent';
+        const now = Date.now();
+
+        // Populate class dropdown dynamically while preserving selection
+        const classSet = new Set();
+        latestRoster.forEach((s) => {
+          const c = String(s.klass || '').trim();
+          if (c) classSet.add(c);
+        });
+        const sortedClasses = Array.from(classSet).sort((a, b) => a.localeCompare(b, 'vi'));
+        let optHtml = '<option value="">Tất cả lớp</option>';
+        sortedClasses.forEach((c) => {
+          const esc = escHtml(c);
+          optHtml += `<option value="${esc}"${c === clsFilter ? ' selected' : ''}>${esc}</option>`;
+        });
+        el('trkClassFilter').innerHTML = optHtml;
+
+        // Global KPIs
+        const totalStudents = latestRoster.length;
+        const onlineCount = latestRoster.filter((s) => (now - Number(s.lastActive || 0)) <= 120000).length;
+        const avgPct = totalStudents
+          ? Math.round(latestRoster.reduce((acc, s) => acc + Number(s.pct || 0), 0) / totalStudents)
+          : 0;
+        let topScore = 0;
+        let topName = '—';
+        latestRoster.forEach((s) => {
+          const sc = Number(s.gameBest || 0);
+          if (sc >= topScore && totalStudents > 0) {
+            if (sc > topScore || topName === '—') {
+              topScore = sc;
+              topName = `${s.name || 'Chưa nhập tên'}${s.klass ? ' (' + s.klass + ')' : ''}`;
+            }
+          }
+        });
+        el('trkKpiTotal').textContent = String(totalStudents);
+        el('trkKpiOnline').textContent = String(onlineCount);
+        el('trkKpiAvgPct').textContent = `${avgPct}%`;
+        el('trkKpiTopScore').textContent = String(topScore);
+        el('trkKpiTopName').textContent = totalStudents ? topName : '—';
+
+        // Filter & sort rows
+        let rows = latestRoster.filter((s) => {
+          const hay = `${s.name || ''} ${s.studentId || ''}`.toLowerCase();
+          if (q && !hay.includes(q)) return false;
+          if (clsFilter && String(s.klass || '').trim() !== clsFilter) return false;
+          return true;
+        });
+
+        rows.sort((a, b) => {
+          if (sortBy === 'pct') return (Number(b.pct || 0) - Number(a.pct || 0)) || (Number(b.lastActive || 0) - Number(a.lastActive || 0));
+          if (sortBy === 'score') return (Number(b.gameBest || 0) - Number(a.gameBest || 0)) || (Number(b.pct || 0) - Number(a.pct || 0));
+          if (sortBy === 'name') return String(a.name || '').localeCompare(String(b.name || ''), 'vi');
+          return Number(b.lastActive || 0) - Number(a.lastActive || 0);
+        });
+
+        const tbody = el('trkTableBody');
+        const empty = el('trkEmptyState');
+        if (!rows.length) {
+          tbody.innerHTML = '';
+          empty.classList.remove('hidden');
+          return;
+        }
+        empty.classList.add('hidden');
+
+        tbody.innerHTML = rows.map((s, idx) => {
+          const isOnline = (now - Number(s.lastActive || 0)) <= 120000;
+          const pct = Math.max(0, Math.min(100, Number(s.pct || 0)));
+          const done = Number(s.done || 0);
+          const total = Number(s.total || 8);
+          const barColor = pct >= 100 ? 'bg-emerald-400' : pct >= 50 ? 'bg-sky-400' : 'bg-amber-400';
+          const presetsLen = Array.isArray(s.presetsTried) ? s.presetsTried.length : Number(s.presetsCount || 0);
+          return `
+            <tr class="hover:bg-slate-800/50">
+              <td class="font-mono-num text-slate-400">${idx + 1}</td>
+              <td>
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full shrink-0 ${isOnline ? 'bg-emerald-400' : 'bg-slate-500'}" title="${isOnline ? 'Đang hoạt động' : 'Ngoại tuyến'}"></span>
+                  <div>
+                    <div class="font-bold text-white">${escHtml(s.name || 'Chưa nhập tên')}</div>
+                    <div class="font-mono-num text-[10px] text-slate-400">${escHtml(s.studentId || '')}</div>
+                  </div>
+                </div>
+              </td>
+              <td class="font-mono-num text-sky-300 font-semibold">${escHtml(s.klass || '—')}</td>
+              <td>
+                <div class="inline-flex flex-col items-end gap-1 min-w-[92px]">
+                  <span class="font-mono-num font-bold text-white">${done}/${total} (${pct}%)</span>
+                  <div class="w-20 h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                    <div class="h-full rounded-full ${barColor}" style="width:${pct}%"></div>
+                  </div>
+                </div>
+              </td>
+              <td class="font-mono-num text-slate-200">${Number(s.simRuns || 0)} lần • ${presetsLen} đề</td>
+              <td class="font-mono-num text-emerald-300">${Number(s.bungeeRuns || 0)} lần</td>
+              <td class="font-mono-num text-amber-300 font-semibold">${Number(s.gameBest || 0)} đ (${Number(s.gameMaxHeight || 0)}m)</td>
+              <td class="font-mono-num text-slate-200">${formatDuration(s.activeSeconds)}</td>
+              <td class="font-mono-num text-[11px] text-slate-300">${escHtml(formatUpdated(s))}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      async function loadTeacher() {
+        const url = getTrackerUrl();
+        const statusEl = el('trkGvStatus');
+        let list = [];
+        let fromSheet = false;
+
+        if (url) {
+          statusEl.textContent = 'Đang tải Google Sheet...';
+          statusEl.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/15 text-sky-300 border border-sky-400/35';
+          try {
+            const sep = url.includes('?') ? '&' : '?';
+            const res = await fetch(`${url}${sep}pin=${encodeURIComponent(TEACHER_PIN)}`);
+            const data = await res.json();
+            if (data && data.ok && Array.isArray(data.students)) {
+              list = data.students;
+              fromSheet = true;
+              statusEl.textContent = `Đồng bộ Google Sheet (${list.length} HS)`;
+              statusEl.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/35';
+            } else {
+              statusEl.textContent = 'Sheet trả lỗi (dùng dữ liệu máy)';
+              statusEl.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-400/35';
+            }
+          } catch (_) {
+            statusEl.textContent = 'Lỗi kết nối Sheet (dùng dữ liệu máy)';
+            statusEl.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-400/35';
+          }
+        } else {
+          statusEl.textContent = 'Dữ liệu cục bộ trên máy';
+          statusEl.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-200 border border-slate-700';
+        }
+
+        if (!fromSheet) {
+          try {
+            list = Object.values(JSON.parse(localStorage.getItem(ROSTER_KEY) || '{}'));
+          } catch (_) {
+            list = [];
+          }
+        }
+
+        latestRoster = list;
+        renderRoster();
+      }
+
+      function unlockTeacherDash() {
+        gvUnlocked = true;
+        pinBox.classList.add('hidden');
+        dashBody.classList.remove('hidden');
+        const currentUrl = getTrackerUrl();
+        el('trkApiInput').value = currentUrl;
+        el('trkSetupPanel').classList.toggle('hidden', Boolean(currentUrl));
+        refreshShareLinks();
+        loadTeacher();
+        if (gvRefreshTimer) clearInterval(gvRefreshTimer);
+        gvRefreshTimer = setInterval(loadTeacher, 15000);
+      }
+
+      function openTeacherView() {
+        closeProfileModal();
+        if (mainEl) mainEl.classList.add('hidden');
+        teacherView.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        if (gvUnlocked) {
+          unlockTeacherDash();
+        } else {
+          pinBox.classList.remove('hidden');
+          dashBody.classList.add('hidden');
+          el('trkPinInput').value = '';
+          el('trkPinErr').classList.add('hidden');
+          setTimeout(() => el('trkPinInput').focus(), 20);
+        }
+      }
+
+      function closeTeacherView(skipCanvasRefresh) {
+        if (gvRefreshTimer) {
+          clearInterval(gvRefreshTimer);
+          gvRefreshTimer = null;
+        }
+        teacherView.classList.add('hidden');
+        if (mainEl) mainEl.classList.remove('hidden');
+        if (!skipCanvasRefresh) {
+          const simBtn = el('tabSimBtn');
+          if (simBtn) simBtn.click();
+        }
+        if (!state.name || !state.name.trim()) {
+          openProfileModal(false);
+        }
+      }
+
+      function exportCsv() {
+        if (!latestRoster.length) {
+          showToast('Chưa có dữ liệu học sinh để xuất CSV.');
+          return;
+        }
+        const headers = [
+          'Mã HS', 'Họ và tên', 'Lớp', 'Hoàn thành', 'Tổng mục', 'Tiến độ (%)',
+          'Lần thả bóng', 'Lần nhảy Bungee', 'Đề mẫu đã thử', 'Lượt chơi Game',
+          'Điểm game cao nhất', 'Độ cao cao nhất (m)', 'Thời gian học (giây)', 'Cập nhật lúc'
+        ];
+        const qCsv = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+        const linesOut = [headers.map(qCsv).join(',')];
+        latestRoster.forEach((s) => {
+          const presetsLen = Array.isArray(s.presetsTried) ? s.presetsTried.length : Number(s.presetsCount || 0);
+          linesOut.push([
+            s.studentId || '',
+            s.name || '',
+            s.klass || '',
+            s.done || 0,
+            s.total || 8,
+            s.pct || 0,
+            s.simRuns || 0,
+            s.bungeeRuns || 0,
+            presetsLen,
+            s.gamePlays || 0,
+            s.gameBest || 0,
+            s.gameMaxHeight || 0,
+            s.activeSeconds || 0,
+            formatUpdated(s)
+          ].map(qCsv).join(','));
+        });
+        const blob = new Blob(['\uFEFF' + linesOut.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'tien-do-qua-bong-cap-so-nhan.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+        showToast('Đã xuất tệp CSV danh sách học sinh!');
+      }
+
+      // Bind tracker UI events
+      el('trkProfileForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = (el('trkNameInput').value || '').trim();
+        const klass = (el('trkClassInput').value || '').trim();
+        if (!name) {
+          el('trkProfileErr').classList.remove('hidden');
+          el('trkNameInput').focus();
+          return;
+        }
+        el('trkProfileErr').classList.add('hidden');
+        state.name = name;
+        state.klass = klass;
+        if (!state.joinedAt) state.joinedAt = Date.now();
+        closeProfileModal();
+        renderStudentBar();
+        pushSync(false, false);
+        showToast(`Xin chào ${name}!`);
+      });
+
+      el('trkProfileCancelBtn').addEventListener('click', closeProfileModal);
+      el('trkEditProfileBtn').addEventListener('click', () => openProfileModal(true));
+      el('trkSyncNowBtn').addEventListener('click', () => pushSync(true, false));
+      el('trkOpenGvBtn').addEventListener('click', openTeacherView);
+      el('trkModalGvBtn').addEventListener('click', openTeacherView);
+      el('trkPinBackBtn').addEventListener('click', () => closeTeacherView(false));
+      el('trkExitGvBtn').addEventListener('click', () => closeTeacherView(false));
+
+      // Clicking any top navigation tab while in Teacher view returns smoothly to Student view
+      ['tabSimBtn', 'tabBungeeBtn', 'tabGameBtn'].forEach((id) => {
+        const btn = el(id);
+        if (!btn) return;
+        btn.addEventListener('click', () => {
+          if (!teacherView.classList.contains('hidden')) {
+            closeTeacherView(true);
+          }
+        });
+      });
+
+      function attemptPinUnlock() {
+        const val = (el('trkPinInput').value || '').trim();
+        if (val === TEACHER_PIN) {
+          el('trkPinErr').classList.add('hidden');
+          unlockTeacherDash();
+        } else {
+          el('trkPinErr').classList.remove('hidden');
+          el('trkPinInput').focus();
+        }
+      }
+
+      el('trkPinSubmitBtn').addEventListener('click', attemptPinUnlock);
+      el('trkPinInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          attemptPinUnlock();
+        }
+      });
+
+      el('trkRefreshBtn').addEventListener('click', loadTeacher);
+      el('trkExportCsvBtn').addEventListener('click', exportCsv);
+      el('trkToggleSetupBtn').addEventListener('click', () => {
+        el('trkSetupPanel').classList.toggle('hidden');
+      });
+
+      el('trkCopyGasBtn').addEventListener('click', () => {
+        copyText(GAS_TEMPLATE, 'Đã sao chép mã Google Apps Script!');
+      });
+
+      el('trkApiSaveBtn').addEventListener('click', () => {
+        const val = (el('trkApiInput').value || '').trim();
+        if (!isValidTrackerUrl(val)) {
+          showToast('Link phải bắt đầu bằng https:// (URL /exec của Apps Script).');
+          el('trkApiInput').focus();
+          return;
+        }
+        try { localStorage.setItem(TRACKER_KEY, val); } catch (_) {}
+        refreshShareLinks();
+        loadTeacher();
+        if (state.name && state.name.trim()) pushSync(false, false);
+        showToast('Đã lưu link Google Sheet & cập nhật link học sinh!');
+      });
+
+      el('trkApiClearBtn').addEventListener('click', () => {
+        try { localStorage.removeItem(TRACKER_KEY); } catch (_) {}
+        el('trkApiInput').value = '';
+        refreshShareLinks();
+        loadTeacher();
+        showToast('Đã xóa liên kết Google Sheet.');
+      });
+
+      el('trkCopyStudentLinkBtn').addEventListener('click', () => {
+        copyText(el('trkStudentLinkOut').value, 'Đã sao chép link gửi học sinh!');
+      });
+
+      el('trkCopyTeacherLinkBtn').addEventListener('click', () => {
+        copyText(el('trkTeacherLinkOut').value, 'Đã sao chép link giáo viên (?gv=1)!');
+      });
+
+      el('trkSearchInput').addEventListener('input', renderRoster);
+      el('trkClassFilter').addEventListener('change', renderRoster);
+      el('trkSortSelect').addEventListener('change', renderRoster);
+
+      // Read-only DOM listeners for original simulator, bungee, and game controls
+      const simPlayBtn = el('simPlayBtn');
+      if (simPlayBtn) {
+        simPlayBtn.addEventListener('click', () => {
+          state.simRuns = (state.simRuns || 0) + 1;
+          markMilestone('play_sim');
+          scheduleSync();
+        });
+      }
+
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          addPresetTried(btn.getAttribute('data-preset'));
+          markMilestone('preset_sim');
+          scheduleSync();
+        });
+      });
+
+      ['inputH0', 'inputQ'].forEach((id) => {
+        const inp = el(id);
+        if (inp) {
+          inp.addEventListener('change', () => markMilestone('tweak_sim'));
+        }
+      });
+
+      const tabBungeeBtn = el('tabBungeeBtn');
+      if (tabBungeeBtn) {
+        tabBungeeBtn.addEventListener('click', () => markMilestone('visit_bungee'));
+      }
+
+      document.querySelectorAll('.bungee-preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const bp = btn.getAttribute('data-bpreset');
+          if (bp) addPresetTried('b:' + bp);
+          markMilestone('visit_bungee');
+          scheduleSync();
+        });
+      });
+
+      const bungeePlayBtn = el('bungeePlayBtn');
+      if (bungeePlayBtn) {
+        bungeePlayBtn.addEventListener('click', () => {
+          state.bungeeRuns = (state.bungeeRuns || 0) + 1;
+          markMilestone('play_bungee');
+          scheduleSync();
+        });
+      }
+
+      const tabGameBtn = el('tabGameBtn');
+      if (tabGameBtn) {
+        tabGameBtn.addEventListener('click', () => markMilestone('visit_game'));
+      }
+
+      ['gameStartBtn', 'gameRetryBtn', 'gameRestartBtn'].forEach((id) => {
+        const btn = el(id);
+        if (btn) {
+          btn.addEventListener('click', () => {
+            state.gamePlays = (state.gamePlays || 0) + 1;
+            markMilestone('play_game');
+            scheduleSync();
+          });
+        }
+      });
+
+      ['copySimLatexBtn', 'copyBungeeLatexBtn'].forEach((id) => {
+        const btn = el(id);
+        if (btn) {
+          btn.addEventListener('click', () => {
+            state.latexCopied = (state.latexCopied || 0) + 1;
+            scheduleSync();
+          });
+        }
+      });
+
+      // Observe game scores & game-over overlay
+      ['gameBest', 'gameHeight', 'finalScore', 'finalHeight'].forEach((id) => {
+        const target = el(id);
+        if (!target) return;
+        new MutationObserver(() => {
+          const prevBest = state.gameBest;
+          const prevH = state.gameMaxHeight;
+          readGameBestFromDom();
+          if (state.gameBest !== prevBest || state.gameMaxHeight !== prevH) {
+            saveLocal();
+          }
+        }).observe(target, { childList: true, characterData: true, subtree: true });
+      });
+
+      const gameOverOverlay = el('gameOverOverlay');
+      if (gameOverOverlay) {
+        new MutationObserver(() => {
+          if (!gameOverOverlay.classList.contains('hidden')) {
+            readGameBestFromDom();
+            pushSync(false, false);
+          }
+        }).observe(gameOverOverlay, { attributes: true, attributeFilter: ['class'] });
+      }
+
+      // Active time counter (every 10s while visible in student mode)
+      setInterval(() => {
+        if (
+          document.visibilityState === 'visible' &&
+          teacherView.classList.contains('hidden') &&
+          state.name && state.name.trim()
+        ) {
+          state.activeSeconds = (state.activeSeconds || 0) + 10;
+          saveLocal();
+        }
+      }, 10000);
+
+      // Flush progress when student closes or leaves tab
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden' && state.name && state.name.trim()) {
+          pushSync(false, true);
+        }
+      });
+      window.addEventListener('pagehide', () => {
+        if (state.name && state.name.trim()) {
+          pushSync(false, true);
+        }
+      });
+
+      // Initialize tracker
+      loadLocal();
+      getTrackerUrl();
+      readGameBestFromDom();
+      saveLocal();
+      renderStudentBar();
+      setSyncStatus(getTrackerUrl() ? 'ok' : 'local', getTrackerUrl() ? 'Đã kết nối Sheet' : 'Lưu trên máy');
+
+      const initParams = new URLSearchParams(window.location.search);
+      if (initParams.get('gv') === '1') {
+        openTeacherView();
+      } else if (!state.name || !state.name.trim()) {
+        openProfileModal(false);
+      }
     })();
   </script>
 </body>
